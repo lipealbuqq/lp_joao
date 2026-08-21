@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Header from "../Header";
+import Footer from "../Footer";
 import FormatPicker from "./FormatPicker";
 import StageCanvas from "./StageCanvas";
 import TemplateCard from "./TemplateCard";
@@ -102,20 +103,56 @@ export default function StudioPage({
   const brandBlue = candidateInfo.darkColor || "#162F87";
 
   return (
-    <div className="min-h-screen bg-slate-50/60 flex flex-col font-sans">
-      {/* ══ HEADER IDÊNTICO À HOMEPAGE COM FLOATING GLASS PILL ══ */}
+    <div className="min-h-screen bg-slate-50/70 flex flex-col font-sans">
+      {/* ══ HEADER IDÊNTICO À HOMEPAGE COM FLOATING PILL NAVBAR ══ */}
       <Header
         candidateInfo={candidateInfo}
         isStudio={true}
         onBackToHome={onBackToHome}
       />
 
-      {/* ══ STUDIO MAIN WORKSPACE (PADDING SUPERIOR PARA COMPENSAR A BARRA FLUTUANTE) ══ */}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 pt-24 sm:pt-28 pb-12 sm:pb-16">
+      {/* ══ HERO BANNER SUPERIOR DO STUDIO ══ */}
+      <div
+        className="w-full text-white pt-24 sm:pt-32 pb-10 sm:pb-14 px-4 sm:px-6 shadow-md"
+        style={{
+          background: `linear-gradient(135deg, ${brandBlue} 0%, #0E1F5A 100%)`,
+          borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+        }}
+      >
+        <div className="max-w-4xl mx-auto flex flex-col items-center text-center sm:items-start sm:text-left sm:pl-8 lg:pl-16 gap-1.5">
+          <span
+            className="text-xs sm:text-sm font-black uppercase tracking-widest"
+            style={{ color: "#00c2f2" }}
+          >
+            Campanha 2026
+          </span>
+          <h1
+            className="m-0 text-white font-black"
+            style={{
+              fontFamily: "'Tusker Grotesk', 'Plus Jakarta Sans', sans-serif",
+              fontSize: "clamp(34px, 5.5vw, 56px)",
+              letterSpacing: "0.03em",
+              lineHeight: "1.08",
+            }}
+          >
+            <span style={{ color: "#FFB700" }}>
+              {candidateInfo.candidateName.toUpperCase()} {candidateInfo.number}
+            </span>
+            <br />
+            FAÇA SUA FOTO DE APOIO
+          </h1>
+          <p className="text-sm sm:text-base text-white/85 max-w-xl m-0 mt-2 leading-relaxed font-medium">
+            Suba uma foto, escolha avatar, post ou story e baixe as artes oficiais para espalhar a campanha de João de Furão {candidateInfo.number}.
+          </p>
+        </div>
+      </div>
+
+      {/* ══ STUDIO MAIN WORKSPACE (2 COLUNAS) ══ */}
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* ══ COLUNA ESQUERDA: PALCO DE AJUSTE (45% / 5 cols) ══ */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-4">
+          <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-4">
             {/* Seletor de Formatos (Pills: AVATAR | POST | STORY) */}
             <FormatPicker
               formats={STUDIO_FORMATS}
@@ -136,7 +173,7 @@ export default function StudioPage({
             />
           </div>
 
-          {/* ══ COLUNA DIREITA: AS 3 OPÇÕES DE MOLDURAS (55% / 7 cols) ══ */}
+          {/* ══ COLUNA DIREITA: AS OPÇÕES DE MOLDURAS (55% / 7 cols) ══ */}
           <div className="lg:col-span-7 flex flex-col gap-6">
             {activeFormat.templates.map((tpl) => (
               <TemplateCard
@@ -151,6 +188,9 @@ export default function StudioPage({
 
         </div>
       </main>
+
+      {/* ══ RODAPÉ OFICIAL DA CAMPANHA ══ */}
+      <Footer candidateInfo={candidateInfo} />
     </div>
   );
 }
