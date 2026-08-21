@@ -65,7 +65,7 @@ export default function Footer({ candidateInfo }) {
               { label: 'Foto de Apoio', href: '#foto' },
               { label: 'Jingles', href: '#jingle' },
               { label: 'Figurinhas', href: '#figurinhas' },
-              { label: 'Campanha', href: '#campanha' },
+              { label: 'Materiais', href: candidateInfo.driveUrl || 'https://drive.google.com', isExternal: true },
             ].map((link) => (
               <a
                 key={link.href}
