@@ -68,8 +68,9 @@ export default function PhotoGenerator({ candidateInfo, onPhotoSelected }) {
         </p>
 
         <h2 style={{
-          fontSize: 'clamp(28px, 4.5vw, 44px)',
-          fontWeight: '900',
+          fontFamily: "'Tusker Grotesk', sans-serif",
+          fontSize: "clamp(32px, 5.5vw, 52px)",
+          fontWeight: "900",
           color: '#0A2540',
           margin: '0 0 14px 0',
           lineHeight: '1.15',

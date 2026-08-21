@@ -85,7 +85,8 @@ export default function JinglesSection({ jingles = [], candidateInfo }) {
           </p>
 
           <h2 style={{
-            fontSize: "clamp(32px, 5vw, 48px)",
+            fontFamily: "'Tusker Grotesk', sans-serif",
+            fontSize: "clamp(36px, 6vw, 56px)",
             fontWeight: "900",
             color: brandBlue,
             lineHeight: "1.1",

@@ -41,8 +41,9 @@ export default function StickersSection({ stickerPack, candidateInfo }) {
             </p>
 
             <h2 style={{
-              fontSize: 'clamp(32px, 5vw, 48px)',
-              fontWeight: '900',
+              fontFamily: "'Tusker Grotesk', sans-serif",
+              fontSize: "clamp(36px, 6vw, 56px)",
+              fontWeight: "900",
               color: '#0A2540',
               lineHeight: '1.1',
               margin: '0 0 16px 0',
