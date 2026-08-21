@@ -26,7 +26,7 @@ export default function AdminModal({
 
   const handleLogin = (e) => {
     e.preventDefault();
-    if (passcode.trim() === '44' || passcode.trim() === '70456' || passcode.trim().toLowerCase() === 'admin') {
+    if (passcode.trim() === '70456' || passcode.trim().toLowerCase() === 'admin') {
       setIsAuthenticated(true);
       Storage.setAdminAuthenticated(true);
       setPassError(false);
