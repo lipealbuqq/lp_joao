@@ -13,11 +13,10 @@ export const STUDIO_FORMATS = [
     aspectRatio: "1:1",
     width: 1080,
     height: 1080,
-    stageFrameUrl: "/molduras/avatar_1.png",
+    stageFrameUrl: "/molduras/bora_avatar.png",
     templates: [
-      { id: "avatar-1", name: "MARCA JOÃO", frameUrl: "/molduras/avatar_1.png", width: 1080, height: 1080, aspectRatio: "1:1" },
-      { id: "avatar-2", name: "70456 É JOÃO", frameUrl: "/molduras/avatar_2.png", width: 1080, height: 1080, aspectRatio: "1:1" },
-      { id: "avatar-3", name: "FECHADO COM JOÃO", frameUrl: "/molduras/avatar_3.png", width: 1080, height: 1080, aspectRatio: "1:1" },
+      { id: "avatar-bora", name: "BORA COM JOÃO", frameUrl: "/molduras/bora_avatar.png", width: 1080, height: 1080, aspectRatio: "1:1" },
+      { id: "avatar-fechado", name: "FECHADO COM JOÃO", frameUrl: "/molduras/fechado_avatar.png", width: 1080, height: 1080, aspectRatio: "1:1" },
     ],
   },
   {
@@ -27,11 +26,10 @@ export const STUDIO_FORMATS = [
     aspectRatio: "4:5",
     width: 1080,
     height: 1350,
-    stageFrameUrl: "/molduras/feed_1.png",
+    stageFrameUrl: "/molduras/bora_feed.png",
     templates: [
-      { id: "post-1", name: "FEED OFICIAL", frameUrl: "/molduras/feed_1.png", width: 1080, height: 1350, aspectRatio: "4:5" },
-      { id: "post-2", name: "70456 É JOÃO", frameUrl: "/molduras/feed_2.png", width: 1080, height: 1080, aspectRatio: "1:1" },
-      { id: "post-3", name: "FECHADO COM JOÃO", frameUrl: "/molduras/feed_3.png", width: 1080, height: 1080, aspectRatio: "1:1" },
+      { id: "post-bora", name: "BORA COM JOÃO", frameUrl: "/molduras/bora_feed.png", width: 1080, height: 1350, aspectRatio: "4:5" },
+      { id: "post-fechado", name: "FECHADO COM JOÃO", frameUrl: "/molduras/fechado_feed.png", width: 1080, height: 1350, aspectRatio: "4:5" },
     ],
   },
   {
@@ -41,11 +39,10 @@ export const STUDIO_FORMATS = [
     aspectRatio: "9:16",
     width: 1080,
     height: 1920,
-    stageFrameUrl: "/molduras/story_1.png",
+    stageFrameUrl: "/molduras/bora_story.png",
     templates: [
-      { id: "story-1", name: "STORY OFICIAL", frameUrl: "/molduras/story_1.png", width: 1080, height: 1920, aspectRatio: "9:16" },
-      { id: "story-2", name: "STORY FALA JOÃO", frameUrl: "/molduras/story_2.png", width: 1080, height: 1920, aspectRatio: "9:16" },
-      { id: "story-3", name: "STORY 70456", frameUrl: "/molduras/story_3.png", width: 1080, height: 1920, aspectRatio: "9:16" },
+      { id: "story-bora", name: "BORA COM JOÃO", frameUrl: "/molduras/bora_story.png", width: 1080, height: 1920, aspectRatio: "9:16" },
+      { id: "story-fechado", name: "FECHADO COM JOÃO", frameUrl: "/molduras/fechado_story.png", width: 1080, height: 1920, aspectRatio: "9:16" },
     ],
   },
 ];

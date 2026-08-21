@@ -37,33 +37,63 @@ export const DEFAULT_ANALYTICS = {
 
 export const DEFAULT_TEMPLATES = [
   {
-    id: "template-avatar-70456",
-    name: "Avatar (1:1)",
+    id: "template-avatar-bora",
+    name: "Bora com João — Avatar (1:1)",
     category: "Avatar",
     aspectRatio: "1:1",
     width: 1080,
     height: 1080,
-    frameUrl: "/base_avatar.png",
+    frameUrl: "/molduras/bora_avatar.png",
     isDefault: true
   },
   {
-    id: "template-feed-70456",
-    name: "Feed (4:5)",
+    id: "template-avatar-fechado",
+    name: "Fechado com João — Avatar (1:1)",
+    category: "Avatar",
+    aspectRatio: "1:1",
+    width: 1080,
+    height: 1080,
+    frameUrl: "/molduras/fechado_avatar.png",
+    isDefault: false
+  },
+  {
+    id: "template-feed-bora",
+    name: "Bora com João — Feed (4:5)",
     category: "Feed",
     aspectRatio: "4:5",
     width: 1080,
     height: 1350,
-    frameUrl: "/base_feed.png",
+    frameUrl: "/molduras/bora_feed.png",
     isDefault: false
   },
   {
-    id: "template-story-70456",
-    name: "Story (9:16)",
+    id: "template-feed-fechado",
+    name: "Fechado com João — Feed (4:5)",
+    category: "Feed",
+    aspectRatio: "4:5",
+    width: 1080,
+    height: 1350,
+    frameUrl: "/molduras/fechado_feed.png",
+    isDefault: false
+  },
+  {
+    id: "template-story-bora",
+    name: "Bora com João — Story (9:16)",
     category: "Story",
     aspectRatio: "9:16",
     width: 1080,
     height: 1920,
-    frameUrl: "/base_story.png",
+    frameUrl: "/molduras/bora_story.png",
+    isDefault: false
+  },
+  {
+    id: "template-story-fechado",
+    name: "Fechado com João — Story (9:16)",
+    category: "Story",
+    aspectRatio: "9:16",
+    width: 1080,
+    height: 1920,
+    frameUrl: "/molduras/fechado_story.png",
     isDefault: false
   }
 ];

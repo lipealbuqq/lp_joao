@@ -9,7 +9,7 @@ import {
 const KEYS = {
   CAMPAIGN: 'jf_campaign_info_v5',
   ANALYTICS: 'jf_analytics_v3',
-  TEMPLATES: 'jf_templates_v4',
+  TEMPLATES: 'jf_templates_v7',
   JINGLES: 'jf_jingles_v5',
   STICKER_PACK: 'jf_sticker_pack_v3',
   ADMIN_AUTH: 'jf_admin_auth_v3',
