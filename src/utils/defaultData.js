@@ -15,7 +15,7 @@ export const DEFAULT_CAMPAIGN_INFO = {
   bgColor: "#FFFFFF",
   legalText: "68.344.871/0001-66 ELEICAO 2026 JOAO PEDRO LABRIOLA CARDOZO DEPUTADO ESTADUAL",
   socials: {
-    instagram: "https://instagram.com/joaodefuraooficial",
+    instagram: "https://www.instagram.com/joaodefurao/",
     tiktok: "https://tiktok.com/@joaodefurao",
     facebook: "https://facebook.com/joaodefuraooficial",
     youtube: "https://youtube.com/@joaodefurao",

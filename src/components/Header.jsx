@@ -56,13 +56,11 @@ export default function Header({ candidateInfo, isStudio = false, onBackToHome }
       <div className="max-w-6xl mx-auto flex flex-col items-center">
         {/* ══ FLOATING GLASS PILL NAVBAR ══ */}
         <div
-          className="pointer-events-auto w-full flex items-center justify-between gap-3 sm:gap-4 px-3 sm:px-7 py-2.5 sm:py-3 rounded-full transition-all duration-300 shadow-2xl"
+          className="pointer-events-auto w-full flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-7 py-2.5 sm:py-3 rounded-full transition-all duration-300 shadow-2xl"
           style={{
-            background: "rgba(22, 47, 135, 0.78)",
-            backdropFilter: "blur(20px) saturate(190%)",
-            WebkitBackdropFilter: "blur(20px) saturate(190%)",
-            border: "1px solid rgba(255, 255, 255, 0.24)",
-            boxShadow: "0 12px 36px -4px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(22, 47, 135, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35)",
+            background: candidateInfo.darkColor || "#162F87",
+            border: "1px solid rgba(255, 255, 255, 0.16)",
+            boxShadow: "0 10px 30px -4px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(22, 47, 135, 0.35)",
           }}
         >
           {/* LEFT: Seta Clean no Mobile + Logo Oficial */}
@@ -81,7 +79,7 @@ export default function Header({ candidateInfo, isStudio = false, onBackToHome }
             <a
               href="/"
               onClick={handleLogoClick}
-              className="flex items-center no-underline shrink-0 group"
+              className="flex items-center no-underline shrink-0 group ml-1.5 sm:ml-0"
             >
               {candidateInfo.logoUrl ? (
                 <img
@@ -157,10 +155,8 @@ export default function Header({ candidateInfo, isStudio = false, onBackToHome }
           <div
             className="pointer-events-auto flex md:hidden flex-col gap-2 mt-2 w-full p-4 rounded-3xl animate-in fade-in slide-in-from-top-2 duration-200 shadow-2xl"
             style={{
-              background: "rgba(14, 31, 90, 0.92)",
-              backdropFilter: "blur(24px) saturate(190%)",
-              WebkitBackdropFilter: "blur(24px) saturate(190%)",
-              border: "1px solid rgba(255, 255, 255, 0.2)",
+              background: candidateInfo.darkColor || "#162F87",
+              border: "1px solid rgba(255, 255, 255, 0.16)",
               boxShadow: "0 16px 40px -6px rgba(0, 0, 0, 0.45)",
             }}
           >
