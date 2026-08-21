@@ -121,3 +121,16 @@ export async function exportHighResPhoto({ userImage, template, photoState }) {
 
   return offscreen.toDataURL("image/png", 1.0);
 }
+
+export function preloadFrameImages(urls = []) {
+  if (!Array.isArray(urls)) return;
+  urls.forEach((url) => {
+    if (!url || frameCache.has(url)) return;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      frameCache.set(url, img);
+    };
+    img.src = url;
+  });
+}
