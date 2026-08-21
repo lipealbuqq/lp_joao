@@ -13,7 +13,7 @@ export const DEFAULT_CAMPAIGN_INFO = {
   accentColor: "#E65100",
   darkColor: "#162F87",
   bgColor: "#FFFFFF",
-  legalText: "CNPJ 68.283.139/0001-23 — ELEIÇÃO 2026 JOÃO DE FURÃO DEPUTADO ESTADUAL",
+  legalText: "68.344.871/0001-66 ELEICAO 2026 JOAO PEDRO LABRIOLA CARDOZO DEPUTADO ESTADUAL",
   socials: {
     instagram: "https://instagram.com/joaodefuraooficial",
     tiktok: "https://tiktok.com/@joaodefurao",
@@ -74,6 +74,8 @@ export const DEFAULT_JINGLES = [
     title: "JOAO DE FURAO 70456",
     duration: "01:54",
     fileUrl: "/jingles/joao-de-furao-70456.mp3",
+    spotifyEmbedUrl: "https://open.spotify.com/embed/track/3DyjIc076dzOstjgSAGESi?utm_source=generator&si=4808e29ec7294c07",
+    spotifyTrackUrl: "https://open.spotify.com/track/3DyjIc076dzOstjgSAGESi",
     description: "Jingle Oficial da Campanha 70456"
   },
   {
@@ -81,6 +83,8 @@ export const DEFAULT_JINGLES = [
     title: "Pamda okok",
     duration: "01:41",
     fileUrl: "/jingles/pamda-okok.mp3",
+    spotifyEmbedUrl: "https://open.spotify.com/embed/track/5N7L6cEDIkPt8GM2hHlhQr?utm_source=generator&si=780aa4ea244f4801",
+    spotifyTrackUrl: "https://open.spotify.com/track/5N7L6cEDIkPt8GM2hHlhQr",
     description: "Faixa Oficial dos Paredões e Passeatas"
   }
 ];

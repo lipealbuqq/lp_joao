@@ -1,54 +1,23 @@
-import React, { useState, useRef, useEffect } from "react";
-import { Play, Pause, Download, Volume2 } from "lucide-react";
+import React from "react";
+import { Download, ExternalLink } from "lucide-react";
 import { Storage } from "../utils/storage";
 
+export function SpotifyIcon({ size = 18, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.485 17.304a.754.754 0 01-1.037.248c-2.836-1.733-6.406-2.126-10.612-1.165a.751.751 0 01-.337-1.464c4.603-1.05 8.563-.604 11.738 1.344a.754.754 0 01.248 1.037zm1.465-3.26a.94.94 0 01-1.296.31c-3.247-1.996-8.197-2.573-12.038-1.407a.942.942 0 01-.555-1.799c4.389-1.332 9.839-.687 13.579 1.6a.94.94 0 01.31 1.296zm.126-3.394C15.19 8.35 8.76 8.138 5.097 9.25a1.127 1.127 0 11-.652-2.158c4.215-1.28 11.318-1.03 15.794 1.627a1.128 1.128 0 01-1.163 1.931z"/>
+    </svg>
+  );
+}
+
 export default function JinglesSection({ jingles = [], candidateInfo }) {
-  const [activeTrack, setActiveTrack] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const audioRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
-    };
-  }, []);
-
-  const handleTogglePlay = (track) => {
-    if (activeTrack?.id === track.id && isPlaying) {
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-      setIsPlaying(false);
-    } else {
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-
-      const audio = new Audio(track.fileUrl || `/jingles/${track.id}.mp3`);
-      audioRef.current = audio;
-      
-      audio.onended = () => {
-        setIsPlaying(false);
-      };
-      
-      audio.onerror = (e) => {
-        console.warn("Audio playback error:", e);
-        setIsPlaying(false);
-      };
-
-      audio.play().then(() => {
-        setActiveTrack(track);
-        setIsPlaying(true);
-        Storage.incrementAnalytic("jinglePlays");
-      }).catch((err) => {
-        console.warn("Play failed:", err);
-      });
-    }
-  };
-
   const handleDownload = (track) => {
     Storage.incrementAnalytic("jingleDownloads");
     const link = document.createElement("a");
@@ -70,9 +39,9 @@ export default function JinglesSection({ jingles = [], candidateInfo }) {
         borderBottom: "1px solid #F1F5F9",
       }}
     >
-      <div style={{ maxWidth: "860px", margin: "0 auto" }}>
+      <div style={{ maxWidth: "960px", margin: "0 auto" }}>
         {/* Header */}
-        <div style={{ textAlign: "center", marginBottom: "48px" }}>
+        <div style={{ textAlign: "center", marginBottom: "44px" }}>
           <p style={{
             fontSize: "13px",
             fontWeight: "800",
@@ -89,7 +58,7 @@ export default function JinglesSection({ jingles = [], candidateInfo }) {
             style={{
               fontFamily: "'Tusker Grotesk', 'Plus Jakarta Sans', sans-serif",
               fontSize: "clamp(32px, 5.5vw, 50px)",
-              color: "#162F87",
+              color: brandBlue,
               letterSpacing: "0.03em",
               lineHeight: "1.1",
               margin: "0 0 12px 0",
@@ -103,142 +72,72 @@ export default function JinglesSection({ jingles = [], candidateInfo }) {
             color: "#64748B",
             margin: 0,
           }}>
-            Ouça e baixe os jingles oficiais para tocar na sua rua e no seu paredão.
+            Ouça no Spotify e baixe os arquivos em MP3 para tocar na sua rua e no seu paredão.
           </p>
         </div>
 
-        {/* Tracks List */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          {jingles.map((track) => {
-            const isThisPlaying = isPlaying && activeTrack?.id === track.id;
-            return (
-              <div
-                key={track.id}
-                style={{
-                  background: isThisPlaying ? "#F0F5FF" : "#F8FAFC",
-                  borderRadius: "16px",
-                  padding: "18px 22px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "16px",
-                  border: isThisPlaying ? `1.5px solid ${brandBlue}` : "1px solid #E2E8F0",
-                  boxShadow: isThisPlaying ? "0 4px 16px rgba(22, 47, 135, 0.08)" : "none",
-                  transition: "all 0.2s ease",
-                }}
-              >
-                {/* Play Button + Title */}
-                <div style={{ display: "flex", alignItems: "center", gap: "16px", flex: 1, minWidth: 0 }}>
-                  <button
-                    type="button"
-                    onClick={() => handleTogglePlay(track)}
-                    style={{
-                      width: "48px",
-                      height: "48px",
-                      borderRadius: "50%",
-                      background: isThisPlaying ? brandBlue : "white",
-                      border: isThisPlaying ? "none" : "1.5px solid #CBD5E1",
-                      color: isThisPlaying ? "#FFB700" : brandBlue,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      cursor: "pointer",
-                      flexShrink: 0,
-                      boxShadow: isThisPlaying ? "0 4px 12px rgba(22, 47, 135, 0.25)" : "0 2px 6px rgba(0,0,0,0.04)",
-                      transition: "all 0.15s ease",
-                    }}
-                    title={isThisPlaying ? "Pausar" : "Ouvir"}
-                  >
-                    {isThisPlaying ? <Pause size={20} /> : <Play size={20} style={{ marginLeft: "3px" }} />}
-                  </button>
-
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <h3 style={{
-                        margin: 0,
-                        fontSize: "16px",
-                        fontWeight: "800",
-                        color: brandBlue,
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                      }}>
-                        {track.title}
-                      </h3>
-                      {isThisPlaying && (
-                        <span style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px",
-                          background: "#E0ECFF",
-                          color: brandBlue,
-                          fontSize: "11px",
-                          fontWeight: "800",
-                          padding: "2px 8px",
-                          borderRadius: "50px",
-                        }}>
-                          <Volume2 size={12} />
-                          TOCANDO
-                        </span>
-                      )}
-                    </div>
-                    <p style={{
-                      margin: "3px 0 0 0",
-                      fontSize: "13px",
-                      color: "#64748B",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}>
-                      {track.description || "Áudio oficial da campanha"}
-                    </p>
-                  </div>
+        {/* ══ SPOTIFY EMBEDS & DOWNLOAD CARDS ══ */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {jingles.map((track) => (
+            <div
+              key={track.id}
+              className="bg-[#F8FAFC] rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between gap-4 transition-all duration-200 hover:shadow-md"
+            >
+              {/* Spotify Embed Player */}
+              {track.spotifyEmbedUrl ? (
+                <div className="w-full rounded-xl overflow-hidden shadow-sm">
+                  <iframe
+                    data-testid="embed-iframe"
+                    style={{ borderRadius: "12px", border: "0", display: "block" }}
+                    src={track.spotifyEmbedUrl}
+                    width="100%"
+                    height="152"
+                    frameBorder="0"
+                    allowFullScreen=""
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"
+                    title={track.title}
+                  />
                 </div>
-
-                {/* Duration & Download */}
-                <div style={{ display: "flex", alignItems: "center", gap: "16px", flexShrink: 0 }}>
-                  <span style={{
-                    fontSize: "14px",
-                    fontWeight: "700",
-                    color: "#64748B",
-                    display: "none",
-                  }} className="sm:inline">
-                    {track.duration || "01:54"}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDownload(track)}
-                    style={{
-                      background: "white",
-                      color: brandBlue,
-                      border: `1.5px solid ${brandBlue}`,
-                      borderRadius: "50px",
-                      padding: "9px 20px",
-                      fontSize: "13px",
-                      fontWeight: "800",
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      transition: "all 0.15s ease",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = brandBlue;
-                      e.currentTarget.style.color = "white";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "white";
-                      e.currentTarget.style.color = brandBlue;
-                    }}
-                  >
-                    <Download size={15} />
-                    <span>Baixar MP3</span>
-                  </button>
+              ) : (
+                <div className="p-4 bg-white rounded-xl border border-slate-200">
+                  <h3 className="font-bold text-base text-[#162F87] m-0">{track.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1 m-0">{track.description}</p>
                 </div>
+              )}
+
+              {/* Action Buttons Row */}
+              <div className="flex items-center gap-2.5 pt-1">
+                {/* Baixar MP3 */}
+                <button
+                  type="button"
+                  onClick={() => handleDownload(track)}
+                  className="flex-1 py-3 px-4 rounded-full font-black text-xs uppercase transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-sm text-white hover:brightness-110 active:scale-[0.99]"
+                  style={{
+                    background: candidateInfo.accentColor || "#E65100",
+                  }}
+                >
+                  <Download size={14} />
+                  <span>Baixar MP3</span>
+                </button>
+
+                {/* Abrir no Spotify */}
+                {track.spotifyTrackUrl && (
+                  <a
+                    href={track.spotifyTrackUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-3 px-4 rounded-full font-bold text-xs uppercase transition-all duration-150 flex items-center justify-center gap-1.5 no-underline bg-[#1DB954] text-white hover:bg-[#1aa34a] shadow-sm active:scale-[0.99]"
+                    title="Ouvir no App do Spotify"
+                  >
+                    <SpotifyIcon size={16} />
+                    <span className="hidden sm:inline">Spotify</span>
+                    <ExternalLink size={12} className="opacity-80" />
+                  </a>
+                )}
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       </div>
     </section>

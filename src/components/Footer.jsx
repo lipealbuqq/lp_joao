@@ -192,7 +192,7 @@ export default function Footer({ candidateInfo }) {
           lineHeight: '1.6',
         }}>
           <p style={{ margin: 0 }}>
-            {candidateInfo.legalText || `CNPJ 68.283.139/0001-23 — ELEIÇÃO 2026 ${candidateInfo.candidateName.toUpperCase()} ${candidateInfo.roleTitle}`}
+            {candidateInfo.legalText || "68.344.871/0001-66 ELEICAO 2026 JOAO PEDRO LABRIOLA CARDOZO DEPUTADO ESTADUAL"}
           </p>
         </div>
       </div>

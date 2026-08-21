@@ -1,65 +1,56 @@
 import React, { useState, useEffect } from "react";
-import { ExternalLink, RefreshCw } from "lucide-react";
+import { ExternalLink, RefreshCw, Heart } from "lucide-react";
 import { InstagramIcon } from "./SocialIcons";
 
 export default function CampanhaSection({ candidateInfo }) {
   const instagramUrl = candidateInfo.socials?.instagram || "https://www.instagram.com/joaodefurao/";
   
-  // 7 Posts padrão de feed
-  const defaultFeedPosts = [
-    { id: "1", src: "/instagram/post1.png", title: "Publicação do Feed — Campanha 70456", permalink: instagramUrl },
-    { id: "2", src: "/instagram/post2.png", title: "Publicação do Feed — Campanha 70456", permalink: instagramUrl },
-    { id: "3", src: "/instagram/post3.png", title: "Publicação do Feed — Campanha 70456", permalink: instagramUrl },
-    { id: "4", src: "/instagram/post4.png", title: "Publicação do Feed — Campanha 70456", permalink: instagramUrl },
-    { id: "5", src: "/instagram/post5.png", title: "Publicação do Feed — Campanha 70456", permalink: instagramUrl },
-    { id: "6", src: "/instagram/post6.png", title: "Publicação do Feed — Campanha 70456", permalink: instagramUrl },
-    { id: "7", src: "/instagram/post7.png", title: "Publicação do Feed — Campanha 70456", permalink: instagramUrl },
-  ];
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [posts, setPosts] = useState(defaultFeedPosts);
-  const [loading, setLoading] = useState(false);
-
-  // Auto-fetch dos últimos 7 posts do Instagram caso o token ou endpoint esteja configurado
   useEffect(() => {
-    async function fetchInstagramFeed() {
-      const token = candidateInfo.instagramToken;
-      const customApiUrl = candidateInfo.instagramFeedApi;
-
-      if (!token && !customApiUrl) return;
-
+    async function loadLiveInstagramFeed() {
       try {
         setLoading(true);
-        let endpoint = customApiUrl;
-        if (!endpoint && token) {
-          endpoint = `https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=7&access_token=${token}`;
-        }
-
-        const res = await fetch(endpoint);
+        const res = await fetch("/api/instagram-feed");
         if (res.ok) {
-          const data = await res.json();
-          const items = data.data || data.items || data;
-          if (Array.isArray(items) && items.length > 0) {
-            const mapped = items.slice(0, 7).map((item, idx) => ({
-              id: item.id || `post-${idx}`,
-              src: item.media_url || item.thumbnail_url || item.image || `/instagram/post${idx + 1}.png`,
-              title: item.caption || "Novo post no feed @joaodefurao",
-              permalink: item.permalink || item.url || instagramUrl,
-            }));
+          const json = await res.json();
+          const edges = json?.data?.user?.edge_owner_to_timeline_media?.edges;
+          if (Array.isArray(edges) && edges.length > 0) {
+            const mapped = edges.slice(0, 7).map((edge, idx) => {
+              const node = edge.node;
+              const caption = node.edge_media_to_caption?.edges?.[0]?.node?.text || "Publicação Oficial @joaodefurao";
+              const permalink = node.shortcode ? `https://www.instagram.com/p/${node.shortcode}/` : instagramUrl;
+              const rawImg = node.display_url || node.thumbnail_src;
+              const proxiedImg = rawImg ? `/api/instagram-image?url=${encodeURIComponent(rawImg)}` : "";
+
+              return {
+                id: node.id || `live-post-${idx}`,
+                src: proxiedImg,
+                rawSrc: rawImg,
+                title: caption,
+                permalink: permalink,
+                likes: node.edge_liked_by?.count || node.edge_media_preview_like?.count,
+                comments: node.edge_media_to_comment?.count,
+              };
+            });
             setPosts(mapped);
+            setLoading(false);
+            return;
           }
         }
       } catch (err) {
-        console.warn("Instagram auto-fetch fallback ativo:", err);
+        console.warn("Live Instagram Feed fetch:", err);
       } finally {
         setLoading(false);
       }
     }
 
-    fetchInstagramFeed();
-  }, [candidateInfo.instagramToken, candidateInfo.instagramFeedApi]);
+    loadLiveInstagramFeed();
+  }, [instagramUrl]);
 
-  // Duplicar posts para garantir o loop infinito fluido
-  const duplicatedPosts = [...posts, ...posts];
+  const displayPosts = posts.length > 0 ? posts : [];
+  const duplicatedPosts = displayPosts.length > 0 ? [...displayPosts, ...displayPosts] : [];
 
   return (
     <section
@@ -77,7 +68,7 @@ export default function CampanhaSection({ candidateInfo }) {
         }
 
         .infinite-instagram-scroll {
-          animation: scroll-infinite 30s linear infinite;
+          animation: scroll-infinite 32s linear infinite;
         }
 
         .infinite-instagram-scroll:hover {
@@ -88,15 +79,15 @@ export default function CampanhaSection({ candidateInfo }) {
           mask-image: linear-gradient(
             90deg,
             transparent 0%,
-            black 6%,
-            black 94%,
+            black 5%,
+            black 95%,
             transparent 100%
           );
           -webkit-mask-image: linear-gradient(
             90deg,
             transparent 0%,
-            black 6%,
-            black 94%,
+            black 5%,
+            black 95%,
             transparent 100%
           );
         }
@@ -106,7 +97,7 @@ export default function CampanhaSection({ candidateInfo }) {
       <div className="max-w-4xl mx-auto px-4 text-center mb-10 sm:mb-12">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFEFE6] text-[#E65100] text-xs font-black uppercase tracking-widest mb-3">
           <InstagramIcon size={14} color="#E65100" />
-          <span>Últimos Posts do Feed</span>
+          <span>Últimos 7 Posts do Feed</span>
         </div>
 
         <h2
@@ -124,7 +115,7 @@ export default function CampanhaSection({ candidateInfo }) {
         </h2>
 
         <p className="text-base sm:text-lg text-slate-600 max-w-xl mx-auto mb-6 leading-relaxed">
-          Acompanhe as publicações mais recentes do feed, comícios, novidades e atos de campanha.
+          Acompanhe em tempo real as 7 postagens mais recentes de comícios, atos e propostas da campanha.
         </p>
 
         <a
@@ -138,44 +129,67 @@ export default function CampanhaSection({ candidateInfo }) {
           }}
         >
           <InstagramIcon size={17} color="#FFFFFF" />
-          <span>Seguir @joaodefurao</span>
+          <span>Ver no Instagram @joaodefurao</span>
           <ExternalLink size={14} className="opacity-80" />
         </a>
       </div>
 
-      {/* ══ GALERIA DE PONTA A PONTA (INFINITE SCROLL) ══ */}
+      {/* ══ GALERIA DE PONTA A PONTA (INFINITE SCROLL COM POSTS REAIS DO DEPUTADO) ══ */}
       <div className="w-full relative py-4">
-        <div className="instagram-scroll-mask w-full">
-          <div className="infinite-instagram-scroll flex gap-4 sm:gap-6 w-max">
-            {duplicatedPosts.map((post, idx) => (
-              <a
-                key={`${post.id}-${idx}`}
-                href={post.permalink || instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative flex-shrink-0 w-48 h-48 sm:w-60 sm:h-60 md:w-72 md:h-72 rounded-2xl overflow-hidden shadow-md border border-slate-200/80 transition-all duration-300 hover:scale-105 hover:shadow-2xl"
-              >
-                <img
-                  src={post.src}
-                  alt={post.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  loading="lazy"
-                />
-
-                {/* Overlay no Hover com Ícone do Instagram */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 text-white">
-                  <div className="flex items-center gap-2 mb-1">
-                    <InstagramIcon size={16} color="#FFB700" />
-                    <span className="text-xs font-bold tracking-wide">@joaodefurao</span>
-                  </div>
-                  <p className="text-xs font-medium text-white/90 line-clamp-2">
-                    {post.title}
-                  </p>
-                </div>
-              </a>
-            ))}
+        {loading && posts.length === 0 ? (
+          <div className="flex items-center justify-center py-12 text-slate-400 gap-2 text-sm font-semibold">
+            <RefreshCw size={18} className="animate-spin text-[#162F87]" />
+            <span>Sincronizando últimas postagens de @joaodefurao...</span>
           </div>
-        </div>
+        ) : (
+          <div className="instagram-scroll-mask w-full">
+            <div className="infinite-instagram-scroll flex gap-4 sm:gap-6 w-max">
+              {duplicatedPosts.map((post, idx) => (
+                <a
+                  key={`${post.id}-${idx}`}
+                  href={post.permalink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative flex-shrink-0 w-52 h-52 sm:w-64 sm:h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden shadow-md border border-slate-200/80 transition-all duration-300 hover:scale-105 hover:shadow-2xl bg-slate-200"
+                >
+                  <img
+                    src={post.src}
+                    alt={post.title}
+                    referrerPolicy="no-referrer"
+                    crossOrigin="anonymous"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    loading="lazy"
+                    onError={(e) => {
+                      // Fallback direto com no-referrer se proxy demorar
+                      if (post.rawSrc && e.currentTarget.src !== post.rawSrc) {
+                        e.currentTarget.src = post.rawSrc;
+                      }
+                    }}
+                  />
+
+                  {/* Overlay no Hover com Legenda e Link Direto */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 text-white">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <InstagramIcon size={15} color="#FFB700" />
+                        <span className="text-xs font-black tracking-wide text-amber-300">@joaodefurao</span>
+                      </div>
+                      {post.likes != null && (
+                        <div className="flex items-center gap-1 text-[11px] font-bold text-white/90">
+                          <Heart size={12} className="fill-red-500 text-red-500" />
+                          <span>{post.likes}</span>
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-xs font-medium text-white/95 line-clamp-3 leading-snug">
+                      {post.title}
+                    </p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
