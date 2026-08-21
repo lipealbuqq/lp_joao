@@ -40,15 +40,17 @@ export default function StickersSection({ stickerPack, candidateInfo }) {
               WhatsApp
             </p>
 
-            <h2 style={{
-              fontFamily: "'Tusker Grotesk', sans-serif",
-              fontSize: "clamp(36px, 6vw, 56px)",
-              fontWeight: "900",
-              color: '#0A2540',
-              lineHeight: '1.1',
-              margin: '0 0 16px 0',
-              letterSpacing: '-0.02em',
-            }}>
+            <h2
+              className="section-head-title"
+              style={{
+                fontFamily: "'Tusker Grotesk', 'Plus Jakarta Sans', sans-serif",
+                fontSize: "clamp(32px, 5.5vw, 50px)",
+                color: "#162F87",
+                letterSpacing: "0.03em",
+                lineHeight: "1.1",
+                margin: "0 0 16px 0",
+              }}
+            >
               FIGURINHAS
             </h2>
 

@@ -67,15 +67,17 @@ export default function PhotoGenerator({ candidateInfo, onPhotoSelected }) {
           Campanha 2026
         </p>
 
-        <h2 style={{
-          fontFamily: "'Tusker Grotesk', sans-serif",
-          fontSize: "clamp(32px, 5.5vw, 52px)",
-          fontWeight: "900",
-          color: '#0A2540',
-          margin: '0 0 14px 0',
-          lineHeight: '1.15',
-          letterSpacing: '-0.02em',
-        }}>
+        <h2
+          className="section-head-title"
+          style={{
+            fontFamily: "'Tusker Grotesk', 'Plus Jakarta Sans', sans-serif",
+            fontSize: "clamp(32px, 5.5vw, 50px)",
+            color: "#162F87",
+            letterSpacing: "0.03em",
+            lineHeight: "1.15",
+            margin: "0 0 14px 0",
+          }}
+        >
           CRIE SUA FOTO DE APOIO
         </h2>
 

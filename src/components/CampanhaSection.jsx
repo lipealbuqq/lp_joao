@@ -110,12 +110,12 @@ export default function CampanhaSection({ candidateInfo }) {
         </div>
 
         <h2
+          className="section-head-title"
           style={{
             fontFamily: "'Tusker Grotesk', 'Plus Jakarta Sans', sans-serif",
-            fontSize: "clamp(32px, 5vw, 48px)",
-            fontWeight: "500",
+            fontSize: "clamp(32px, 5.5vw, 50px)",
+            color: "#162F87",
             letterSpacing: "0.03em",
-            color: candidateInfo.darkColor || "#162F87",
             lineHeight: "1.1",
             margin: "0 0 12px 0",
           }}
