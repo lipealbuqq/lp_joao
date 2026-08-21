@@ -70,28 +70,18 @@ export const DEFAULT_TEMPLATES = [
 
 export const DEFAULT_JINGLES = [
   {
-    id: "jingle-70456-1",
-    title: "Jingle Oficial 70456 — A Bahia Tá Com João",
-    duration: "02:30",
-    audioToneFrequency: 440,
-    bpm: 135,
-    description: "Versão oficial de passeata e paredão."
+    id: "jingle-joao-de-furao-70456",
+    title: "JOAO DE FURAO 70456",
+    duration: "01:54",
+    fileUrl: "/jingles/joao-de-furao-70456.mp3",
+    description: "Jingle Oficial da Campanha 70456"
   },
   {
-    id: "jingle-70456-2",
-    title: "Refrão Chiclete — É 70456 no Coração",
-    duration: "00:45",
-    audioToneFrequency: 523,
-    bpm: 140,
-    description: "Versão curta para WhatsApp e Status."
-  },
-  {
-    id: "jingle-70456-3",
-    title: "Caravana do 70456 — Piseiro Remix",
-    duration: "01:50",
-    audioToneFrequency: 659,
-    bpm: 145,
-    description: "Hit acelerado das carreatas e comícios."
+    id: "jingle-pamda-okok",
+    title: "Pamda okok",
+    duration: "01:41",
+    fileUrl: "/jingles/pamda-okok.mp3",
+    description: "Faixa Oficial dos Paredões e Passeatas"
   }
 ];
 
