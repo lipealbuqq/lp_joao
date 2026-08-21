@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import Header from "../Header";
 import FormatPicker from "./FormatPicker";
 import StageCanvas from "./StageCanvas";
 import TemplateCard from "./TemplateCard";
@@ -106,58 +106,19 @@ export default function StudioPage({
 
   return (
     <div className="min-h-screen bg-slate-50/60 flex flex-col font-sans">
-      {/* ══ STUDIO HEADER ══ */}
-      <header
-        className="sticky top-0 z-50 w-full px-4 sm:px-8 py-3.5 border-b border-white/10 shadow-md"
-        style={{ background: brandBlue }}
-      >
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={onBackToHome}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-white text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
-          >
-            <ArrowLeft size={16} />
-            <span>Voltar ao Início</span>
-          </button>
+      {/* ══ HEADER IDÊNTICO À HOMEPAGE COM FLOATING GLASS PILL ══ */}
+      <Header
+        candidateInfo={candidateInfo}
+        isStudio={true}
+        onBackToHome={onBackToHome}
+      />
 
-          {/* Logo */}
-          <div className="flex items-center">
-            {candidateInfo.logoUrl ? (
-              <img
-                src={candidateInfo.logoUrl}
-                alt={candidateInfo.candidateName}
-                className="h-8 sm:h-9 w-auto object-contain"
-              />
-            ) : (
-              <span className="text-white font-black text-sm sm:text-base">
-                {candidateInfo.candidateName.toUpperCase()}{" "}
-                <span style={{ color: "#FFB700" }}>{candidateInfo.number}</span>
-              </span>
-            )}
-          </div>
-
-          {/* WhatsApp */}
-          {candidateInfo.socials?.whatsapp && (
-            <a
-              href={candidateInfo.socials.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full text-white text-xs font-bold bg-[#25D366] shadow-sm hover:brightness-105"
-            >
-              <MessageCircle size={14} />
-              <span>Zap da Campanha</span>
-            </a>
-          )}
-        </div>
-      </header>
-
-      {/* ══ STUDIO MAIN WORKSPACE (2 COLUNAS) ══ */}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-10">
+      {/* ══ STUDIO MAIN WORKSPACE (PADDING SUPERIOR PARA COMPENSAR A BARRA FLUTUANTE) ══ */}
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 pt-24 sm:pt-28 pb-12 sm:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* ══ COLUNA ESQUERDA: PALCO DE AJUSTE (45% / 5 cols) ══ */}
-          <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col gap-4">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-4">
             {/* Seletor de Formatos (Pills: AVATAR | POST | STORY) */}
             <FormatPicker
               formats={STUDIO_FORMATS}
