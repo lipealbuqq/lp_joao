@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useCallback } from "react";
 import { ZoomIn, ZoomOut, RotateCw } from "lucide-react";
-import { drawPhotoToContext, frameCache } from "../../utils/canvasHelper";
+import { drawPhotoToContext, frameCache, clampPhotoTransform } from "../../utils/canvasHelper";
 
 export default function StageCanvas({
   userImage,
@@ -95,15 +95,22 @@ export default function StageCanvas({
     const rect = canvas ? canvas.getBoundingClientRect() : { width: 400, height: 400 };
     const scaleFactor = (template.width || 1080) / (rect.width || 400);
 
-    const newState = {
+    const rawNewState = {
       ...initialPhotoStateRef.current,
       x: initialPhotoStateRef.current.x + dx * scaleFactor,
       y: initialPhotoStateRef.current.y + dy * scaleFactor,
     };
 
-    stateRef.current = newState;
+    const clamped = clampPhotoTransform({
+      width: template.width || 1080,
+      height: template.height || 1080,
+      userImage,
+      photoState: rawNewState,
+    });
+
+    stateRef.current = clamped;
     drawStage();
-    onPhotoStateChange(newState);
+    onPhotoStateChange(clamped);
   };
 
   const handlePointerUp = (e) => {
@@ -138,15 +145,18 @@ export default function StageCanvas({
         e.touches[0].clientY - e.touches[1].clientY
       );
       const ratio = d / touchStartDistRef.current;
-      const newZoom = Math.min(Math.max(0.35, touchStartZoomRef.current * ratio), 4.0);
+      const newZoom = Math.min(Math.max(1.0, touchStartZoomRef.current * ratio), 3.5);
 
-      const newState = {
-        ...stateRef.current,
-        zoom: Number(newZoom.toFixed(3)),
-      };
-      stateRef.current = newState;
+      const clamped = clampPhotoTransform({
+        width: template.width || 1080,
+        height: template.height || 1080,
+        userImage,
+        photoState: { ...stateRef.current, zoom: Number(newZoom.toFixed(3)) },
+      });
+
+      stateRef.current = clamped;
       drawStage();
-      onPhotoStateChange(newState);
+      onPhotoStateChange(clamped);
     }
   };
 
@@ -164,30 +174,38 @@ export default function StageCanvas({
     const onWheel = (e) => {
       if (!userImage) return;
       e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.06 : -0.06;
+      const delta = e.deltaY < 0 ? 0.05 : -0.05;
       const currentZoom = stateRef.current.zoom || 1;
-      const newZoom = Math.min(Math.max(0.35, currentZoom + delta), 4.0);
+      const newZoom = Math.min(Math.max(1.0, currentZoom + delta), 3.5);
 
-      const newState = {
-        ...stateRef.current,
-        zoom: Number(newZoom.toFixed(3)),
-      };
-      stateRef.current = newState;
+      const clamped = clampPhotoTransform({
+        width: template.width || 1080,
+        height: template.height || 1080,
+        userImage,
+        photoState: { ...stateRef.current, zoom: Number(newZoom.toFixed(3)) },
+      });
+
+      stateRef.current = clamped;
       drawStage();
-      onPhotoStateChange(newState);
+      onPhotoStateChange(clamped);
     };
 
     container.addEventListener("wheel", onWheel, { passive: false });
     return () => container.removeEventListener("wheel", onWheel);
-  }, [userImage, drawStage, onPhotoStateChange]);
+  }, [userImage, template, drawStage, onPhotoStateChange]);
 
   const handleZoomBtn = (delta) => {
     const currentZoom = stateRef.current.zoom || 1;
-    const newZoom = Math.min(Math.max(0.35, currentZoom + delta), 4.0);
-    const newState = { ...stateRef.current, zoom: Number(newZoom.toFixed(2)) };
-    stateRef.current = newState;
+    const newZoom = Math.min(Math.max(1.0, currentZoom + delta), 3.5);
+    const clamped = clampPhotoTransform({
+      width: template.width || 1080,
+      height: template.height || 1080,
+      userImage,
+      photoState: { ...stateRef.current, zoom: Number(newZoom.toFixed(2)) },
+    });
+    stateRef.current = clamped;
     drawStage();
-    onPhotoStateChange(newState);
+    onPhotoStateChange(clamped);
   };
 
   const handleRotateBtn = () => {
@@ -204,13 +222,12 @@ export default function StageCanvas({
 
   return (
     <div className="flex flex-col items-center gap-3 w-full">
-      {/* ══ PALCO INTERATIVO DE ENQUADRAMENTO ══ */}
+      {/* ══ PALCO INTERATIVO (SEM BORDAS AZUIS, 100% FIEL AO FORMATO) ══ */}
       <div
         ref={containerRef}
-        className="w-full relative rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 shadow-md bg-[#0D1E3E] select-none touch-none cursor-grab active:cursor-grabbing flex items-center justify-center transition-all duration-300"
+        className="w-full relative rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 shadow-md bg-slate-100 select-none touch-none cursor-grab active:cursor-grabbing flex items-center justify-center"
         style={{
           aspectRatio: containerAspect,
-          maxHeight: isStory ? "540px" : isPost ? "460px" : "390px",
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -222,12 +239,12 @@ export default function StageCanvas({
       >
         <canvas
           ref={canvasRef}
-          className="w-full h-full object-contain block pointer-events-none"
+          className="w-full h-full object-cover block pointer-events-none"
         />
 
         {/* Floating Zoom & Rotate Overlay Buttons */}
         {userImage && (
-          <div className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/50 backdrop-blur-md p-1.5 rounded-full border border-white/20 z-20">
+          <div className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/60 backdrop-blur-md p-1.5 rounded-full border border-white/20 z-20">
             <button
               type="button"
               onClick={() => handleZoomBtn(-0.1)}

@@ -57,7 +57,7 @@ export default function StudioPage({
   onBackToHome,
 }) {
   const [activeFormatId, setActiveFormatId] = useState("avatar");
-  const [photoState, setPhotoState] = useState({ x: 0, y: 0, zoom: 1, rotation: 0 });
+  const [photoState, setPhotoState] = useState({ x: 0, y: 0, zoom: 1.0, rotation: 0 });
 
   const activeFormat = STUDIO_FORMATS.find((f) => f.id === activeFormatId) || STUDIO_FORMATS[0];
 
@@ -80,7 +80,7 @@ export default function StudioPage({
         const img = new Image();
         img.onload = () => {
           onUserImageChange(img);
-          setPhotoState({ x: 0, y: 0, zoom: 1, rotation: 0 });
+          setPhotoState({ x: 0, y: 0, zoom: 1.0, rotation: 0 });
         };
         img.src = event.target.result;
       };
@@ -90,6 +90,7 @@ export default function StudioPage({
 
   const handleFormatChange = (formatId) => {
     setActiveFormatId(formatId);
+    setPhotoState({ x: 0, y: 0, zoom: 1.0, rotation: 0 });
   };
 
   const stageTemplate = {
@@ -104,7 +105,7 @@ export default function StudioPage({
   const brandBlue = candidateInfo.darkColor || "#162F87";
 
   return (
-    <div className="min-h-screen bg-slate-50/50 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-50/60 flex flex-col font-sans">
       {/* ══ STUDIO HEADER ══ */}
       <header
         className="sticky top-0 z-50 w-full px-4 sm:px-8 py-3.5 border-b border-white/10 shadow-md"
@@ -155,7 +156,7 @@ export default function StudioPage({
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
-          {/* ══ COLUNA ESQUERDA: PALCO DE AJUSTE (42% / 5 cols) ══ */}
+          {/* ══ COLUNA ESQUERDA: PALCO DE AJUSTE (45% / 5 cols) ══ */}
           <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col gap-4">
             {/* Seletor de Formatos (Pills: AVATAR | POST | STORY) */}
             <FormatPicker
@@ -166,7 +167,7 @@ export default function StudioPage({
               accentColor={candidateInfo.accentColor || "#E65100"}
             />
 
-            {/* Palco com Gestos e Pan/Pinch 60 FPS */}
+            {/* Palco com Gestos, Pan/Pinch 60 FPS e Cover Constraint */}
             <StageCanvas
               userImage={userImage}
               template={stageTemplate}
@@ -177,7 +178,7 @@ export default function StudioPage({
             />
           </div>
 
-          {/* ══ COLUNA DIREITA: AS 3 OPÇÕES DE MOLDURAS (58% / 7 cols) ══ */}
+          {/* ══ COLUNA DIREITA: AS 3 OPÇÕES DE MOLDURAS (55% / 7 cols) ══ */}
           <div className="lg:col-span-7 flex flex-col gap-6">
             {activeFormat.templates.map((tpl) => (
               <TemplateCard

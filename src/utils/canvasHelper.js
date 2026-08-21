@@ -1,6 +1,6 @@
 /**
  * Ultra-fast Canvas Rendering Engine for João de Furão Photo Studio
- * Optimized for 60 FPS gesture manipulation, zero-lag pinch zoom & pan
+ * Optimized with Cover Constraints (minimum zoom 1.0, pan clamping, zero gaps)
  */
 
 export const frameCache = new Map();
@@ -18,6 +18,52 @@ export function getOrLoadFrame(url) {
   return null;
 }
 
+export function preloadFrameImages(urls = []) {
+  if (!Array.isArray(urls)) return;
+  urls.forEach((url) => {
+    if (!url || frameCache.has(url)) return;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      frameCache.set(url, img);
+    };
+    img.src = url;
+  });
+}
+
+export function clampPhotoTransform({ width, height, userImage, photoState }) {
+  if (!userImage || !userImage.naturalWidth || !userImage.naturalHeight) {
+    return { x: 0, y: 0, zoom: 1, rotation: 0 };
+  }
+
+  // Minimum zoom is strictly 1.0 (covers 100% of the frame, no empty gaps)
+  const zoom = Math.max(1.0, Math.min(3.5, photoState.zoom || 1.0));
+  const rotation = photoState.rotation || 0;
+
+  const imgAspect = userImage.naturalWidth / userImage.naturalHeight;
+  const targetAspect = width / height;
+
+  let baseW, baseH;
+  if (imgAspect > targetAspect) {
+    baseW = height * imgAspect;
+    baseH = height;
+  } else {
+    baseW = width;
+    baseH = width / imgAspect;
+  }
+
+  const renderedW = baseW * zoom;
+  const renderedH = baseH * zoom;
+
+  const maxOffsetX = Math.max(0, (renderedW - width) / 2);
+  const maxOffsetY = Math.max(0, (renderedH - height) / 2);
+
+  const x = Math.max(-maxOffsetX, Math.min(maxOffsetX, photoState.x || 0));
+  const y = Math.max(-maxOffsetY, Math.min(maxOffsetY, photoState.y || 0));
+
+  return { x, y, zoom, rotation };
+}
+
 export function drawPhotoToContext({
   ctx,
   width,
@@ -31,17 +77,17 @@ export function drawPhotoToContext({
 
   // 1. Draw User Image with Pan and Zoom
   if (userImage && userImage.complete && userImage.naturalWidth > 0) {
+    const clamped = clampPhotoTransform({ width, height, userImage, photoState });
+
     ctx.save();
     const centerX = width / 2;
     const centerY = height / 2;
 
-    // Scale translation by coordinate space
-    ctx.translate(centerX + (photoState.x || 0), centerY + (photoState.y || 0));
-    if (photoState.rotation) {
-      ctx.rotate((photoState.rotation * Math.PI) / 180);
+    ctx.translate(centerX + clamped.x, centerY + clamped.y);
+    if (clamped.rotation) {
+      ctx.rotate((clamped.rotation * Math.PI) / 180);
     }
-    const zoom = photoState.zoom || 1;
-    ctx.scale(zoom, zoom);
+    ctx.scale(clamped.zoom, clamped.zoom);
 
     const imgAspect = userImage.naturalWidth / userImage.naturalHeight;
     const targetAspect = width / height;
@@ -60,10 +106,10 @@ export function drawPhotoToContext({
   } else {
     // Clean neutral background placeholder
     ctx.save();
-    ctx.fillStyle = "#E2E8F0";
+    ctx.fillStyle = "#F1F5F9";
     ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = "#64748B";
-    ctx.font = "bold " + Math.round(width * 0.04) + "px system-ui, sans-serif";
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "bold " + Math.round(width * 0.045) + "px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("SUA FOTO AQUI", width / 2, height / 2);
@@ -74,8 +120,8 @@ export function drawPhotoToContext({
   if (frameImg && frameImg.complete && frameImg.naturalWidth > 0) {
     ctx.save();
     if (isStage) {
-      // On stage, render with opacity/clarity to easily frame
-      ctx.globalAlpha = 0.95;
+      // Semi-transparent on stage for guiding face framing like reference
+      ctx.globalAlpha = 0.55;
     }
     ctx.drawImage(frameImg, 0, 0, width, height);
     ctx.restore();
@@ -120,17 +166,4 @@ export async function exportHighResPhoto({ userImage, template, photoState }) {
   });
 
   return offscreen.toDataURL("image/png", 1.0);
-}
-
-export function preloadFrameImages(urls = []) {
-  if (!Array.isArray(urls)) return;
-  urls.forEach((url) => {
-    if (!url || frameCache.has(url)) return;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      frameCache.set(url, img);
-    };
-    img.src = url;
-  });
 }

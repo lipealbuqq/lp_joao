@@ -124,17 +124,16 @@ export default function TemplateCard({
         {template.name}
       </h3>
 
-      {/* Canvas Display */}
+      {/* Canvas Display (Sem bordas azuis, 100% da área do formato) */}
       <div
-        className="w-full relative rounded-xl sm:rounded-2xl overflow-hidden bg-[#0D1E3E] border border-slate-100 flex items-center justify-center"
+        className="w-full relative rounded-xl sm:rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 flex items-center justify-center"
         style={{
           aspectRatio: cardAspect,
-          maxHeight: isStory ? "600px" : isPost ? "480px" : "400px",
         }}
       >
         <canvas
           ref={canvasRef}
-          className="w-full h-full object-contain block"
+          className="w-full h-full object-cover block"
         />
       </div>
 
