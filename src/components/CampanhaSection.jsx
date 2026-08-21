@@ -109,7 +109,7 @@ export default function CampanhaSection({ candidateInfo }) {
           <span>Últimos Posts do Feed</span>
         </div>
 
-        <h2 className="text-4xl sm:text-6xl font-black text-[#162F87] tracking-tight leading-tight mb-3 font-tusker">
+        <h2 className="text-3xl sm:text-5xl font-medium text-[#162F87] tracking-wider leading-tight mb-3 font-tusker">
           @JOAODEFURAO
         </h2>
 
