@@ -109,7 +109,17 @@ export default function CampanhaSection({ candidateInfo }) {
           <span>Últimos Posts do Feed</span>
         </div>
 
-        <h2 className="text-3xl sm:text-5xl font-medium text-[#162F87] tracking-wider leading-tight mb-3 font-tusker">
+        <h2
+          style={{
+            fontFamily: "'Tusker Grotesk', 'Plus Jakarta Sans', sans-serif",
+            fontSize: "clamp(32px, 5vw, 48px)",
+            fontWeight: "500",
+            letterSpacing: "0.03em",
+            color: candidateInfo.darkColor || "#162F87",
+            lineHeight: "1.1",
+            margin: "0 0 12px 0",
+          }}
+        >
           @JOAODEFURAO
         </h2>
 
