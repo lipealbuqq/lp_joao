@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* Hard reset for white background outside @layer */
+html, body {
+  background: #ffffff;
+  background-color: #ffffff;
+}
+
+/* Glassmorphism & Custom Styling */
+.glass-panel {
+  background: rgba(11, 37, 69, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.glass-card {
+  background: rgba(19, 64, 116, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card-gold {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.15), rgba(19, 64, 116, 0.6));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+}
+
+.gradient-text-gold {
+  background: linear-gradient(135deg, #FFF 0%, #FDE047 50%, #FACC15 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text-orange {
+  background: linear-gradient(135deg, #FFD700 0%, #F97316 50%, #EA580C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Canvas & Touch Controls */
+.touch-none {
+  touch-action: none;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #06142E;
+}
+::-webkit-scrollbar-thumb {
+  background: #134074;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2563EB;
+}
