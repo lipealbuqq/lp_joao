@@ -1,20 +1,76 @@
-import React, { useState } from 'react';
-import { ArrowLeft, MessageCircle } from 'lucide-react';
-import FormatPicker from './FormatPicker';
-import StageCanvas from './StageCanvas';
-import TemplateCard from './TemplateCard';
+import React, { useState, useEffect } from "react";
+import { ArrowLeft, MessageCircle } from "lucide-react";
+import FormatPicker from "./FormatPicker";
+import StageCanvas from "./StageCanvas";
+import TemplateCard from "./TemplateCard";
+import { preloadFrameImages } from "../../utils/canvasHelper";
+
+export const STUDIO_FORMATS = [
+  {
+    id: "avatar",
+    label: "AVATAR",
+    name: "Avatar (1:1)",
+    aspectRatio: "1:1",
+    width: 1080,
+    height: 1080,
+    stageFrameUrl: "/molduras/avatar_1.png",
+    templates: [
+      { id: "avatar-1", name: "MARCA JOÃO", frameUrl: "/molduras/avatar_1.png", width: 1080, height: 1080, aspectRatio: "1:1" },
+      { id: "avatar-2", name: "70456 É JOÃO", frameUrl: "/molduras/avatar_2.png", width: 1080, height: 1080, aspectRatio: "1:1" },
+      { id: "avatar-3", name: "FECHADO COM JOÃO", frameUrl: "/molduras/avatar_3.png", width: 1080, height: 1080, aspectRatio: "1:1" },
+    ],
+  },
+  {
+    id: "post",
+    label: "POST",
+    name: "Post (4:5)",
+    aspectRatio: "4:5",
+    width: 1080,
+    height: 1350,
+    stageFrameUrl: "/molduras/feed_1.png",
+    templates: [
+      { id: "post-1", name: "FEED OFICIAL", frameUrl: "/molduras/feed_1.png", width: 1080, height: 1350, aspectRatio: "4:5" },
+      { id: "post-2", name: "70456 É JOÃO", frameUrl: "/molduras/feed_2.png", width: 1080, height: 1080, aspectRatio: "1:1" },
+      { id: "post-3", name: "FECHADO COM JOÃO", frameUrl: "/molduras/feed_3.png", width: 1080, height: 1080, aspectRatio: "1:1" },
+    ],
+  },
+  {
+    id: "story",
+    label: "STORY",
+    name: "Story (9:16)",
+    aspectRatio: "9:16",
+    width: 1080,
+    height: 1920,
+    stageFrameUrl: "/molduras/story_1.png",
+    templates: [
+      { id: "story-1", name: "STORY OFICIAL", frameUrl: "/molduras/story_1.png", width: 1080, height: 1920, aspectRatio: "9:16" },
+      { id: "story-2", name: "STORY FALA JOÃO", frameUrl: "/molduras/story_2.png", width: 1080, height: 1920, aspectRatio: "9:16" },
+      { id: "story-3", name: "STORY 70456", frameUrl: "/molduras/story_3.png", width: 1080, height: 1920, aspectRatio: "9:16" },
+    ],
+  },
+];
 
 export default function StudioPage({
   userImage,
   onUserImageChange,
-  templates = [],
   candidateInfo,
-  onBackToHome
+  onBackToHome,
 }) {
-  const [selectedTemplateId, setSelectedTemplateId] = useState(templates[0]?.id || null);
+  const [activeFormatId, setActiveFormatId] = useState("avatar");
   const [photoState, setPhotoState] = useState({ x: 0, y: 0, zoom: 1, rotation: 0 });
 
-  const currentTemplate = templates.find(t => t.id === selectedTemplateId) || templates[0];
+  const activeFormat = STUDIO_FORMATS.find((f) => f.id === activeFormatId) || STUDIO_FORMATS[0];
+
+  // Preload all moldura frames on mount
+  useEffect(() => {
+    const allUrls = [];
+    STUDIO_FORMATS.forEach((f) => {
+      f.templates.forEach((t) => {
+        if (t.frameUrl) allUrls.push(t.frameUrl);
+      });
+    });
+    preloadFrameImages(allUrls);
+  }, []);
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -32,168 +88,88 @@ export default function StudioPage({
     }
   };
 
+  const handleFormatChange = (formatId) => {
+    setActiveFormatId(formatId);
+  };
+
+  const stageTemplate = {
+    id: `stage-${activeFormat.id}`,
+    name: activeFormat.name,
+    width: activeFormat.width,
+    height: activeFormat.height,
+    aspectRatio: activeFormat.aspectRatio,
+    frameUrl: activeFormat.stageFrameUrl,
+  };
+
+  const brandBlue = candidateInfo.darkColor || "#162F87";
+
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: '#FFFFFF',
-      display: 'flex',
-      flexDirection: 'column',
-      fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    }}>
-      {/* ══ STUDIO HEADER ═════════════════════════════════════════════ */}
-      <header style={{
-        background: candidateInfo.darkColor || '#162F87',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-        padding: '12px 24px',
-        position: 'sticky',
-        top: 0,
-        zIndex: 50,
-      }}>
-        <div style={{
-          maxWidth: '1280px',
-          margin: '0 auto',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '16px',
-        }}>
-          {/* Back button */}
+    <div className="min-h-screen bg-slate-50/50 flex flex-col font-sans">
+      {/* ══ STUDIO HEADER ══ */}
+      <header
+        className="sticky top-0 z-50 w-full px-4 sm:px-8 py-3.5 border-b border-white/10 shadow-md"
+        style={{ background: brandBlue }}
+      >
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={onBackToHome}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              background: 'rgba(255, 255, 255, 0.1)',
-              color: 'white',
-              border: 'none',
-              borderRadius: '50px',
-              padding: '8px 18px',
-              fontSize: '13px',
-              fontWeight: '700',
-              cursor: 'pointer',
-              transition: 'background 0.15s ease',
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)'; }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-white text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
           >
             <ArrowLeft size={16} />
-            Voltar ao Início
+            <span>Voltar ao Início</span>
           </button>
 
-          {/* Logo center */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {/* Logo */}
+          <div className="flex items-center">
             {candidateInfo.logoUrl ? (
               <img
                 src={candidateInfo.logoUrl}
                 alt={candidateInfo.candidateName}
-                style={{ height: '36px', width: 'auto', objectFit: 'contain' }}
+                className="h-8 sm:h-9 w-auto object-contain"
               />
             ) : (
-              <span style={{ color: 'white', fontWeight: '900', fontSize: '16px' }}>
-                {candidateInfo.candidateName.toUpperCase()} <span style={{ color: '#FFB700' }}>{candidateInfo.number}</span>
+              <span className="text-white font-black text-sm sm:text-base">
+                {candidateInfo.candidateName.toUpperCase()}{" "}
+                <span style={{ color: "#FFB700" }}>{candidateInfo.number}</span>
               </span>
             )}
           </div>
 
-          {/* WhatsApp Zap button */}
+          {/* WhatsApp */}
           {candidateInfo.socials?.whatsapp && (
             <a
               href={candidateInfo.socials.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: '#25D366',
-                color: 'white',
-                textDecoration: 'none',
-                borderRadius: '50px',
-                padding: '8px 16px',
-                fontSize: '13px',
-                fontWeight: '700',
-              }}
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full text-white text-xs font-bold bg-[#25D366] shadow-sm hover:brightness-105"
             >
-              <MessageCircle size={15} />
-              <span className="hidden sm:inline">Zap da Campanha</span>
+              <MessageCircle size={14} />
+              <span>Zap da Campanha</span>
             </a>
           )}
         </div>
       </header>
 
-      {/* ══ EDITORIAL INTRO BANNER ════════════════════════════════════ */}
-      <section style={{
-        background: candidateInfo.darkColor || '#162F87',
-        color: 'white',
-        padding: '40px 20px 48px',
-        textAlign: 'center',
-      }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-          <p style={{
-            fontSize: '12px',
-            fontWeight: '800',
-            letterSpacing: '0.15em',
-            textTransform: 'uppercase',
-            color: candidateInfo.secondaryColor || '#FFB700',
-            margin: '0 0 8px 0',
-          }}>
-            Campanha 2026
-          </p>
-          <h1 style={{
-            fontSize: 'clamp(28px, 4.5vw, 42px)',
-            fontWeight: '900',
-            margin: '0 0 12px 0',
-            letterSpacing: '-0.02em',
-          }}>
-            FAÇA SUA FOTO DE PERFIL.
-          </h1>
-          <p style={{
-            fontSize: 'clamp(14px, 2vw, 17px)',
-            color: '#CBD5E1',
-            margin: 0,
-            maxWidth: '560px',
-            marginLeft: 'auto',
-            marginRight: 'auto',
-            lineHeight: '1.5',
-          }}>
-            Suba sua foto, escolha avatar, post ou story e baixe as três artes para espalhar o {candidateInfo.number || '70456'}.
-          </p>
-        </div>
-      </section>
-
-      {/* ══ STUDIO WORKSPACE (40% PALCO / 60% RESULTADOS) ══════════════ */}
-      <main style={{
-        flex: 1,
-        maxWidth: '1280px',
-        width: '100%',
-        margin: '0 auto',
-        padding: '40px 24px 80px',
-      }}>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '48px',
-          alignItems: 'start',
-        }}>
-          {/* COLUNA ESQUERDA: PALCO / ENQUADRAMENTO */}
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '20px',
-          }}>
+      {/* ══ STUDIO MAIN WORKSPACE (2 COLUNAS) ══ */}
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* ══ COLUNA ESQUERDA: PALCO DE AJUSTE (42% / 5 cols) ══ */}
+          <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col gap-4">
+            {/* Seletor de Formatos (Pills: AVATAR | POST | STORY) */}
             <FormatPicker
-              templates={templates}
-              selectedId={selectedTemplateId}
-              onSelect={(tpl) => setSelectedTemplateId(tpl.id)}
-              accentColor={candidateInfo.accentColor || '#E65100'}
+              formats={STUDIO_FORMATS}
+              activeFormatId={activeFormatId}
+              onSelectFormat={handleFormatChange}
+              brandColor={brandBlue}
+              accentColor={candidateInfo.accentColor || "#E65100"}
             />
 
+            {/* Palco com Gestos e Pan/Pinch 60 FPS */}
             <StageCanvas
               userImage={userImage}
-              template={currentTemplate}
+              template={stageTemplate}
               photoState={photoState}
               onPhotoStateChange={setPhotoState}
               candidateInfo={candidateInfo}
@@ -201,65 +177,21 @@ export default function StudioPage({
             />
           </div>
 
-          {/* COLUNA DIREITA: ARTES PRONTAS */}
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '24px',
-          }}>
-            <div style={{
-              borderBottom: '1px solid #E2E8F0',
-              paddingBottom: '12px',
-            }}>
-              <h2 style={{
-                margin: 0,
-                fontSize: '18px',
-                fontWeight: '900',
-                color: '#0A2540',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-              }}>
-                Artes Prontas para Baixar
-              </h2>
-            </div>
-
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: '24px',
-            }}>
-              {templates.map((tpl) => (
-                <TemplateCard
-                  key={tpl.id}
-                  template={tpl}
-                  userImage={userImage}
-                  photoState={photoState}
-                  candidateInfo={candidateInfo}
-                />
-              ))}
-            </div>
+          {/* ══ COLUNA DIREITA: AS 3 OPÇÕES DE MOLDURAS (58% / 7 cols) ══ */}
+          <div className="lg:col-span-7 flex flex-col gap-6">
+            {activeFormat.templates.map((tpl) => (
+              <TemplateCard
+                key={tpl.id}
+                template={tpl}
+                userImage={userImage}
+                photoState={photoState}
+                candidateInfo={candidateInfo}
+              />
+            ))}
           </div>
+
         </div>
       </main>
-
-      {/* ══ FOOTER DO STUDIO ══════════════════════════════════════════ */}
-      <footer style={{
-        background: candidateInfo.darkColor || '#162F87',
-        color: '#94A3B8',
-        padding: '24px 20px',
-        textAlign: 'center',
-        fontSize: '13px',
-        borderTop: '1px solid rgba(255,255,255,0.1)',
-      }}>
-        <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-          <p style={{ margin: '0 0 6px 0', color: 'white', fontWeight: '700' }}>
-            Campanha Oficial — {candidateInfo.candidateName} {candidateInfo.number}
-          </p>
-          <p style={{ margin: 0, fontSize: '12px' }}>
-            {candidateInfo.legalText || `${candidateInfo.roleTitle} • ${candidateInfo.city || 'Bahia'} • ${candidateInfo.party || 'União Brasil'}`}
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

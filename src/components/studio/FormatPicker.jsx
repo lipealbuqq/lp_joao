@@ -1,44 +1,26 @@
 import React from "react";
 
-export default function FormatPicker({ templates, selectedId, onSelect, accentColor = "#E65100" }) {
-  if (!templates?.length) return null;
+export default function FormatPicker({ formats = [], activeFormatId, onSelectFormat, brandColor = "#162F87", accentColor = "#E65100" }) {
+  if (!formats.length) return null;
 
   return (
-    <div style={{
-      display: "inline-flex",
-      background: "#F1F5F9",
-      padding: "4px",
-      borderRadius: "50px",
-      gap: "4px",
-      width: "100%",
-      maxWidth: "380px",
-    }}>
-      {templates.map((tpl) => {
-        const isActive = tpl.id === selectedId;
-        const label = tpl.name.split(" ")[0]; // "Avatar", "Feed", "Story"
+    <div className="flex items-center justify-between gap-2.5 w-full">
+      {formats.map((fmt) => {
+        const isActive = fmt.id === activeFormatId;
         return (
           <button
-            key={tpl.id}
+            key={fmt.id}
             type="button"
-            onClick={() => onSelect(tpl)}
+            onClick={() => onSelectFormat(fmt.id)}
+            className="flex-1 py-2.5 px-4 rounded-full font-black text-xs sm:text-sm tracking-wider uppercase transition-all duration-200 cursor-pointer text-center"
             style={{
-              flex: 1,
-              padding: "10px 14px",
-              borderRadius: "50px",
-              border: "none",
-              background: isActive ? accentColor : "transparent",
-              color: isActive ? "white" : "#475569",
-              fontWeight: "800",
-              fontSize: "13px",
-              letterSpacing: "0.04em",
-              textTransform: "uppercase",
-              cursor: "pointer",
-              transition: "all 0.15s ease",
-              textAlign: "center",
-              whiteSpace: "nowrap",
+              background: isActive ? accentColor : "white",
+              color: isActive ? "white" : brandColor,
+              border: isActive ? `1.5px solid ${accentColor}` : `1.5px solid ${brandColor}`,
+              boxShadow: isActive ? `0 4px 14px ${accentColor}40` : "none",
             }}
           >
-            {label}
+            {fmt.label}
           </button>
         );
       })}

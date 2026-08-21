@@ -1,84 +1,110 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { Download, Share2, Check } from 'lucide-react';
-import { renderCampaignPhoto } from '../../utils/canvasHelper';
-import { Storage } from '../../utils/storage';
+import React, { useRef, useEffect, useCallback, useState } from "react";
+import { Download, Share2, Check } from "lucide-react";
+import { drawPhotoToContext, frameCache, exportHighResPhoto } from "../../utils/canvasHelper";
+import { Storage } from "../../utils/storage";
 
 export default function TemplateCard({
   template,
   userImage,
   photoState,
-  candidateInfo
+  candidateInfo,
 }) {
-  const previewCanvasRef = useRef(null);
-  const [dataUrl, setDataUrl] = useState(null);
+  const canvasRef = useRef(null);
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+
+  const brandBlue = candidateInfo.darkColor || "#162F87";
+  const accentColor = candidateInfo.accentColor || "#E65100";
+
+  // Fast direct render
+  const drawCard = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !template) return;
+    const ctx = canvas.getContext("2d", { willReadFrequently: false });
+    if (!ctx) return;
+
+    const width = template.width || 1080;
+    const height = template.height || 1080;
+
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+
+    let frameImg = null;
+    if (template.frameUrl && frameCache.has(template.frameUrl)) {
+      frameImg = frameCache.get(template.frameUrl);
+    } else if (template.frameUrl) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = template.frameUrl;
+      img.onload = () => {
+        frameCache.set(template.frameUrl, img);
+        drawCard();
+      };
+    }
+
+    drawPhotoToContext({
+      ctx,
+      width,
+      height,
+      userImage,
+      frameImg,
+      photoState,
+      isStage: false,
+    });
+  }, [userImage, template, photoState]);
 
   useEffect(() => {
-    let isMounted = true;
-    if (previewCanvasRef.current && template) {
-      renderCampaignPhoto({
-        canvas: previewCanvasRef.current,
-        userImage,
-        template,
-        photoState,
-        candidateInfo
-      }).then((url) => {
-        if (isMounted) setDataUrl(url);
-      });
-    }
-    return () => { isMounted = false; };
-  }, [template, userImage, photoState, candidateInfo]);
+    drawCard();
+  }, [drawCard]);
 
   const handleDownload = async () => {
-    Storage.incrementAnalytic('photosCreated');
-    let url = dataUrl;
-    if (!url && previewCanvasRef.current) {
-      url = previewCanvasRef.current.toDataURL('image/png');
-    }
-    if (!url) return;
+    try {
+      setDownloading(true);
+      Storage.incrementAnalytic("photosCreated");
+      const dataUrl = await exportHighResPhoto({ userImage, template, photoState });
+      if (!dataUrl) return;
 
-    const link = document.createElement('a');
-    link.download = `foto-apoio-${template.id}-${candidateInfo.number || '70456'}.png`;
-    link.href = url;
-    link.click();
+      const link = document.createElement("a");
+      link.download = `${template.name.toLowerCase().replace(/[^a-z0-9]/g, "-")}-joao-70456.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (err) {
+      console.warn("Download error:", err);
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const handleShare = async () => {
-    Storage.incrementAnalytic('sharesCount');
-    let url = dataUrl;
-    if (!url && previewCanvasRef.current) {
-      url = previewCanvasRef.current.toDataURL('image/png');
-    }
+    try {
+      Storage.incrementAnalytic("sharesCount");
+      const dataUrl = await exportHighResPhoto({ userImage, template, photoState });
+      if (!dataUrl) return;
 
-    if (navigator.share && url) {
-      try {
-        const response = await fetch(url);
-        const blob = await response.blob();
-        const file = new File([blob], `apoio-${candidateInfo.number || '70456'}.png`, { type: 'image/png' });
-        
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: `Meu apoio a ${candidateInfo.candidateName} ${candidateInfo.number}`,
-            text: `Eu apoio ${candidateInfo.candidateName} ${candidateInfo.number}! Faça sua foto também.`,
-            files: [file]
-          });
-          return;
-        } else {
-          await navigator.share({
-            title: `Meu apoio a ${candidateInfo.candidateName} ${candidateInfo.number}`,
-            text: `Eu apoio ${candidateInfo.candidateName} ${candidateInfo.number}!`,
-            url: window.location.href
-          });
-          return;
-        }
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          console.warn('Share fallback:', err);
+      if (navigator.share) {
+        try {
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          const file = new File([blob], `apoio-joao-70456.png`, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: `Meu apoio a João de Furão 70456`,
+              text: `Faça sua foto oficial de apoio a João de Furão 70456!`,
+              files: [file],
+            });
+            return;
+          }
+        } catch (shareErr) {
+          if (shareErr.name !== "AbortError") {
+            console.warn("Share fallback:", shareErr);
+          }
         }
       }
-    }
 
-    try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
@@ -88,130 +114,66 @@ export default function TemplateCard({
   };
 
   const isStory = template?.aspectRatio === "9:16" || template?.height === 1920;
-  const isFeed = template?.aspectRatio === "4:5" || template?.height === 1350;
-  const cardAspectRatio = isStory ? "9 / 16" : isFeed ? "4 / 5" : "1 / 1";
-  const maxHeight = isStory ? "340px" : isFeed ? "290px" : "250px";
+  const isPost = template?.aspectRatio === "4:5" || template?.height === 1350;
+  const cardAspect = isStory ? "9 / 16" : isPost ? "4 / 5" : "1 / 1";
 
   return (
-    <div style={{
-      background: '#FFFFFF',
-      borderRadius: '16px',
-      padding: '20px',
-      border: '1px solid #E2E8F0',
-      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.04)',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '14px',
-      width: '100%',
-      maxWidth: '320px',
-      margin: '0 auto',
-    }}>
-      {/* Template Title */}
-      <h3 style={{
-        margin: 0,
-        fontSize: '15px',
-        fontWeight: '800',
-        color: '#0A2540',
-        textTransform: 'uppercase',
-        letterSpacing: '0.03em',
-      }}>
+    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-sm flex flex-col gap-4 w-full transition-all duration-200">
+      {/* Top Title in bold uppercase */}
+      <h3 className="m-0 text-sm sm:text-base font-black uppercase tracking-wider text-[#162F87]">
         {template.name}
       </h3>
 
-      {/* Frame Preview */}
-      <div style={{
-        width: '100%',
-        aspectRatio: cardAspectRatio,
-        maxHeight: maxHeight,
-        background: '#0B1E36',
-        borderRadius: '12px',
-        overflow: 'hidden',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
+      {/* Canvas Display */}
+      <div
+        className="w-full relative rounded-xl sm:rounded-2xl overflow-hidden bg-[#0D1E3E] border border-slate-100 flex items-center justify-center"
+        style={{
+          aspectRatio: cardAspect,
+          maxHeight: isStory ? "600px" : isPost ? "480px" : "400px",
+        }}
+      >
         <canvas
-          ref={previewCanvasRef}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain',
-            display: 'block',
-          }}
+          ref={canvasRef}
+          className="w-full h-full object-contain block"
         />
       </div>
 
-      {/* Actions */}
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        marginTop: '2px',
-      }}>
+      {/* Bottom Action Buttons */}
+      <div className="flex flex-col gap-2.5 w-full">
+        {/* BAIXAR PNG */}
         <button
           type="button"
           onClick={handleDownload}
+          disabled={downloading}
+          className="w-full py-3.5 px-6 rounded-full font-black text-xs sm:text-sm tracking-wider uppercase text-white transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-md hover:brightness-110 active:scale-[0.99]"
           style={{
-            width: '100%',
-            padding: '12px 16px',
-            background: candidateInfo.accentColor || '#E65100',
-            color: 'white',
-            border: 'none',
-            borderRadius: '50px',
-            fontSize: '13px',
-            fontWeight: '800',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            letterSpacing: '0.04em',
-            transition: 'opacity 0.15s ease',
+            background: accentColor,
+            boxShadow: `0 4px 16px ${accentColor}40`,
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.9'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
         >
-          <Download size={15} />
-          BAIXAR PNG
+          <Download size={16} />
+          <span>{downloading ? "GERANDO PNG..." : "BAIXAR PNG"}</span>
         </button>
 
+        {/* COMPARTILHAR */}
         <button
           type="button"
           onClick={handleShare}
+          className="w-full py-3 px-6 rounded-full font-black text-xs sm:text-sm tracking-wider uppercase transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer bg-white hover:bg-slate-50 active:scale-[0.99]"
           style={{
-            width: '100%',
-            padding: '10px 16px',
-            background: 'white',
-            color: '#334155',
-            border: '1.5px solid #CBD5E1',
-            borderRadius: '50px',
-            fontSize: '12px',
-            fontWeight: '700',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            transition: 'all 0.15s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = '#0A2540';
-            e.currentTarget.style.color = '#0A2540';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = '#CBD5E1';
-            e.currentTarget.style.color = '#334155';
+            color: brandBlue,
+            border: `1.5px solid ${brandBlue}`,
           }}
         >
           {copied ? (
             <>
-              <Check size={14} color="#16a34a" />
-              <span style={{ color: '#16a34a' }}>Link Copiado!</span>
+              <Check size={16} color="#16a34a" />
+              <span className="text-emerald-600">LINK COPIADO!</span>
             </>
           ) : (
             <>
-              <Share2 size={14} />
-              COMPARTILHAR
+              <Share2 size={16} />
+              <span>COMPARTILHAR</span>
             </>
           )}
         </button>

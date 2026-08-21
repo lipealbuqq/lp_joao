@@ -1,6 +1,6 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { ZoomIn, ZoomOut, RotateCw } from 'lucide-react';
-import { renderCampaignPhoto } from '../../utils/canvasHelper';
+import React, { useRef, useEffect, useCallback } from "react";
+import { ZoomIn, ZoomOut, RotateCw } from "lucide-react";
+import { drawPhotoToContext, frameCache } from "../../utils/canvasHelper";
 
 export default function StageCanvas({
   userImage,
@@ -8,236 +8,278 @@ export default function StageCanvas({
   photoState,
   onPhotoStateChange,
   candidateInfo,
-  onFileChange
+  onFileChange,
 }) {
   const canvasRef = useRef(null);
+  const containerRef = useRef(null);
   const fileInputRef = useRef(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+
+  const stateRef = useRef(photoState);
+  stateRef.current = photoState;
+
+  const isDraggingRef = useRef(false);
+  const dragStartRef = useRef({ x: 0, y: 0 });
+  const initialPhotoStateRef = useRef({ x: 0, y: 0, zoom: 1 });
+  const touchStartDistRef = useRef(0);
+  const touchStartZoomRef = useRef(1);
+
+  const brandBlue = candidateInfo.darkColor || "#162F87";
+
+  // Fast direct canvas draw
+  const drawStage = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !template) return;
+    const ctx = canvas.getContext("2d", { willReadFrequently: false });
+    if (!ctx) return;
+
+    const width = template.width || 1080;
+    const height = template.height || 1080;
+
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+
+    let frameImg = null;
+    if (template.frameUrl && frameCache.has(template.frameUrl)) {
+      frameImg = frameCache.get(template.frameUrl);
+    } else if (template.frameUrl) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = template.frameUrl;
+      img.onload = () => {
+        frameCache.set(template.frameUrl, img);
+        drawStage();
+      };
+    }
+
+    drawPhotoToContext({
+      ctx,
+      width,
+      height,
+      userImage,
+      frameImg,
+      photoState: stateRef.current,
+      isStage: true,
+    });
+  }, [userImage, template]);
 
   useEffect(() => {
-    if (canvasRef.current && template) {
-      renderCampaignPhoto({
-        canvas: canvasRef.current,
-        userImage,
-        template,
-        photoState,
-        candidateInfo
-      });
-    }
-  }, [userImage, template, photoState, candidateInfo]);
+    drawStage();
+  }, [drawStage, photoState, template, userImage]);
 
-  const handleStart = (clientX, clientY) => {
+  // Pointer / Mouse Drag Handlers
+  const handlePointerDown = (e) => {
     if (!userImage) return;
-    setIsDragging(true);
-    setDragStart({
-      x: clientX - photoState.x,
-      y: clientY - photoState.y
-    });
+    if (e.pointerType === "touch" && e.isPrimary === false) return;
+
+    isDraggingRef.current = true;
+    dragStartRef.current = { x: e.clientX, y: e.clientY };
+    initialPhotoStateRef.current = { ...stateRef.current };
+
+    if (e.target.setPointerCapture) {
+      try {
+        e.target.setPointerCapture(e.pointerId);
+      } catch {}
+    }
   };
 
-  const handleMove = (clientX, clientY) => {
-    if (!isDragging || !userImage) return;
-    onPhotoStateChange({
-      ...photoState,
-      x: clientX - dragStart.x,
-      y: clientY - dragStart.y
-    });
+  const handlePointerMove = (e) => {
+    if (!isDraggingRef.current || !userImage) return;
+    if (touchStartDistRef.current > 0) return; // In pinch zoom mode
+
+    const dx = e.clientX - dragStartRef.current.x;
+    const dy = e.clientY - dragStartRef.current.y;
+
+    const canvas = canvasRef.current;
+    const rect = canvas ? canvas.getBoundingClientRect() : { width: 400, height: 400 };
+    const scaleFactor = (template.width || 1080) / (rect.width || 400);
+
+    const newState = {
+      ...initialPhotoStateRef.current,
+      x: initialPhotoStateRef.current.x + dx * scaleFactor,
+      y: initialPhotoStateRef.current.y + dy * scaleFactor,
+    };
+
+    stateRef.current = newState;
+    drawStage();
+    onPhotoStateChange(newState);
   };
 
-  const handleEnd = () => {
-    setIsDragging(false);
+  const handlePointerUp = (e) => {
+    isDraggingRef.current = false;
+    if (e.target.releasePointerCapture) {
+      try {
+        e.target.releasePointerCapture(e.pointerId);
+      } catch {}
+    }
   };
 
-  const handleZoom = (delta) => {
-    onPhotoStateChange({
-      ...photoState,
-      zoom: Math.min(Math.max(0.4, Number((photoState.zoom + delta).toFixed(2))), 3.5)
-    });
+  // Multi-touch Pinch to Zoom
+  const handleTouchStart = (e) => {
+    if (!userImage) return;
+    if (e.touches.length === 2) {
+      isDraggingRef.current = false;
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      touchStartDistRef.current = d;
+      touchStartZoomRef.current = stateRef.current.zoom || 1;
+    }
   };
 
-  const handleRotate = () => {
-    onPhotoStateChange({
-      ...photoState,
-      rotation: (photoState.rotation + 90) % 360
-    });
+  const handleTouchMove = (e) => {
+    if (!userImage) return;
+    if (e.touches.length === 2 && touchStartDistRef.current > 0) {
+      e.preventDefault();
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const ratio = d / touchStartDistRef.current;
+      const newZoom = Math.min(Math.max(0.35, touchStartZoomRef.current * ratio), 4.0);
+
+      const newState = {
+        ...stateRef.current,
+        zoom: Number(newZoom.toFixed(3)),
+      };
+      stateRef.current = newState;
+      drawStage();
+      onPhotoStateChange(newState);
+    }
+  };
+
+  const handleTouchEnd = (e) => {
+    if (e.touches.length < 2) {
+      touchStartDistRef.current = 0;
+    }
+  };
+
+  // Wheel Zoom Listener
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const onWheel = (e) => {
+      if (!userImage) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.06 : -0.06;
+      const currentZoom = stateRef.current.zoom || 1;
+      const newZoom = Math.min(Math.max(0.35, currentZoom + delta), 4.0);
+
+      const newState = {
+        ...stateRef.current,
+        zoom: Number(newZoom.toFixed(3)),
+      };
+      stateRef.current = newState;
+      drawStage();
+      onPhotoStateChange(newState);
+    };
+
+    container.addEventListener("wheel", onWheel, { passive: false });
+    return () => container.removeEventListener("wheel", onWheel);
+  }, [userImage, drawStage, onPhotoStateChange]);
+
+  const handleZoomBtn = (delta) => {
+    const currentZoom = stateRef.current.zoom || 1;
+    const newZoom = Math.min(Math.max(0.35, currentZoom + delta), 4.0);
+    const newState = { ...stateRef.current, zoom: Number(newZoom.toFixed(2)) };
+    stateRef.current = newState;
+    drawStage();
+    onPhotoStateChange(newState);
+  };
+
+  const handleRotateBtn = () => {
+    const currentRot = stateRef.current.rotation || 0;
+    const newState = { ...stateRef.current, rotation: (currentRot + 90) % 360 };
+    stateRef.current = newState;
+    drawStage();
+    onPhotoStateChange(newState);
   };
 
   const isStory = template?.aspectRatio === "9:16" || template?.height === 1920;
-  const isFeed = template?.aspectRatio === "4:5" || template?.height === 1350;
-  const containerAspectRatio = isStory ? "9 / 16" : isFeed ? "4 / 5" : "1 / 1";
-  const maxHeight = isStory ? "460px" : isFeed ? "410px" : "360px";
+  const isPost = template?.aspectRatio === "4:5" || template?.height === 1350;
+  const containerAspect = isStory ? "9 / 16" : isPost ? "4 / 5" : "1 / 1";
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      gap: '14px',
-      width: '100%',
-      maxWidth: '380px',
-    }}>
-      {/* Interactive Frame */}
+    <div className="flex flex-col items-center gap-3 w-full">
+      {/* ══ PALCO INTERATIVO DE ENQUADRAMENTO ══ */}
       <div
+        ref={containerRef}
+        className="w-full relative rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 shadow-md bg-[#0D1E3E] select-none touch-none cursor-grab active:cursor-grabbing flex items-center justify-center transition-all duration-300"
         style={{
-          width: '100%',
-          aspectRatio: containerAspectRatio,
-          maxHeight: maxHeight,
-          background: '#0B1E36',
-          borderRadius: '16px',
-          overflow: 'hidden',
-          position: 'relative',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
-          border: '2px solid #E2E8F0',
-          cursor: userImage ? (isDragging ? 'grabbing' : 'grab') : 'default',
-          touchAction: 'none',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          aspectRatio: containerAspect,
+          maxHeight: isStory ? "540px" : isPost ? "460px" : "390px",
         }}
-        onMouseDown={(e) => handleStart(e.clientX, e.clientY)}
-        onMouseMove={(e) => handleMove(e.clientX, e.clientY)}
-        onMouseUp={handleEnd}
-        onMouseLeave={handleEnd}
-        onTouchStart={(e) => {
-          if (e.touches.length === 1) {
-            handleStart(e.touches[0].clientX, e.touches[0].clientY);
-          }
-        }}
-        onTouchMove={(e) => {
-          if (e.touches.length === 1) {
-            handleMove(e.touches[0].clientX, e.touches[0].clientY);
-          }
-        }}
-        onTouchEnd={handleEnd}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
         <canvas
           ref={canvasRef}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain',
-            display: 'block',
-          }}
+          className="w-full h-full object-contain block pointer-events-none"
         />
+
+        {/* Floating Zoom & Rotate Overlay Buttons */}
+        {userImage && (
+          <div className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/50 backdrop-blur-md p-1.5 rounded-full border border-white/20 z-20">
+            <button
+              type="button"
+              onClick={() => handleZoomBtn(-0.1)}
+              className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer transition-colors"
+              title="Diminuir Zoom"
+            >
+              <ZoomOut size={13} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleZoomBtn(0.1)}
+              className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer transition-colors"
+              title="Aumentar Zoom"
+            >
+              <ZoomIn size={13} />
+            </button>
+            <button
+              type="button"
+              onClick={handleRotateBtn}
+              className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer transition-colors"
+              title="Girar Foto"
+            >
+              <RotateCw size={13} />
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Discrete instruction text */}
-      <p style={{
-        fontSize: '13px',
-        color: '#64748B',
-        textAlign: 'center',
-        margin: 0,
-        fontWeight: '500',
-      }}>
-        Arraste para enquadrar. Use os dedos para aproximar.
+      {/* Dica de Enquadramento */}
+      <p className="text-xs sm:text-sm text-slate-500 font-medium text-center m-0">
+        Arraste para enquadrar. Junte os dedos para aproximar.
       </p>
 
-      {/* Zoom / Rotate Controls */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-      }}>
-        <button
-          type="button"
-          onClick={() => handleZoom(-0.1)}
-          title="Diminuir Zoom"
-          style={{
-            background: 'white',
-            border: '1px solid #CBD5E1',
-            borderRadius: '8px',
-            padding: '6px 12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            cursor: 'pointer',
-            color: '#334155',
-            fontSize: '13px',
-            fontWeight: '600',
-          }}
-        >
-          <ZoomOut size={15} />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleZoom(0.1)}
-          title="Aumentar Zoom"
-          style={{
-            background: 'white',
-            border: '1px solid #CBD5E1',
-            borderRadius: '8px',
-            padding: '6px 12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            cursor: 'pointer',
-            color: '#334155',
-            fontSize: '13px',
-            fontWeight: '600',
-          }}
-        >
-          <ZoomIn size={15} />
-        </button>
-
-        <button
-          type="button"
-          onClick={handleRotate}
-          title="Girar 90°"
-          style={{
-            background: 'white',
-            border: '1px solid #CBD5E1',
-            borderRadius: '8px',
-            padding: '6px 12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            cursor: 'pointer',
-            color: '#334155',
-            fontSize: '13px',
-            fontWeight: '600',
-          }}
-        >
-          <RotateCw size={15} />
-        </button>
-      </div>
-
-      {/* Change Photo Button */}
+      {/* Botão Trocar Foto */}
       <input
         type="file"
         ref={fileInputRef}
         onChange={onFileChange}
         accept="image/*"
-        style={{ display: 'none' }}
+        className="hidden"
       />
       <button
         type="button"
         onClick={() => fileInputRef.current?.click()}
+        className="w-full py-3 px-6 rounded-full font-black text-xs sm:text-sm tracking-wider uppercase transition-all duration-200 hover:bg-slate-50 cursor-pointer text-center mt-1"
         style={{
-          width: '100%',
-          maxWidth: '280px',
-          padding: '10px 20px',
-          borderRadius: '50px',
-          border: '1.5px solid #CBD5E1',
-          background: 'white',
-          color: '#334155',
-          fontSize: '14px',
-          fontWeight: '700',
-          cursor: 'pointer',
-          marginTop: '4px',
-          transition: 'all 0.15s ease',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = '#0A2540';
-          e.currentTarget.style.color = '#0A2540';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = '#CBD5E1';
-          e.currentTarget.style.color = '#334155';
+          background: "white",
+          color: brandBlue,
+          border: `1.5px solid ${brandBlue}`,
         }}
       >
-        Trocar foto
+        TROCAR FOTO
       </button>
     </div>
   );

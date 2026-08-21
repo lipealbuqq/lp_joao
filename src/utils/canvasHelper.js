@@ -1,94 +1,123 @@
 /**
- * Canvas Helper for Client-Side Photo Generation (João de Furão 70456)
- * Uses official base frames (Avatar 1:1, Feed 4:5, Story 9:16)
- * 100% Privacy Preserving — Executes entirely in the user browser.
+ * Ultra-fast Canvas Rendering Engine for João de Furão Photo Studio
+ * Optimized for 60 FPS gesture manipulation, zero-lag pinch zoom & pan
  */
 
-const frameImageCache = new Map();
+export const frameCache = new Map();
 
-function loadFrameImage(url) {
-  if (!url) return Promise.resolve(null);
-  if (frameImageCache.has(url)) {
-    return Promise.resolve(frameImageCache.get(url));
-  }
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      frameImageCache.set(url, img);
-      resolve(img);
-    };
-    img.onerror = () => {
-      resolve(null);
-    };
-    img.src = url;
-  });
+export function getOrLoadFrame(url) {
+  if (!url) return null;
+  if (frameCache.has(url)) return frameCache.get(url);
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src = url;
+  img.onload = () => {
+    frameCache.set(url, img);
+  };
+  return null;
 }
 
-export async function renderCampaignPhoto({
-  canvas,
+export function drawPhotoToContext({
+  ctx,
+  width,
+  height,
   userImage,
-  template,
+  frameImg,
   photoState = { x: 0, y: 0, zoom: 1, rotation: 0 },
-  candidateInfo = { number: "70456", candidateName: "João de Furão", roleTitle: "DEPUTADO ESTADUAL", darkColor: "#162F87" }
+  isStage = false,
 }) {
-  if (!canvas || !template) return null;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
+  ctx.clearRect(0, 0, width, height);
 
-  const targetWidth = template.width || 1080;
-  const targetHeight = template.height || 1080;
-
-  canvas.width = targetWidth;
-  canvas.height = targetHeight;
-
-  ctx.clearRect(0, 0, targetWidth, targetHeight);
-
-  // 1. Draw User Photo (Behind Frame)
+  // 1. Draw User Image with Pan and Zoom
   if (userImage && userImage.complete && userImage.naturalWidth > 0) {
     ctx.save();
-    const centerX = targetWidth / 2;
-    const centerY = targetHeight / 2;
+    const centerX = width / 2;
+    const centerY = height / 2;
 
+    // Scale translation by coordinate space
     ctx.translate(centerX + (photoState.x || 0), centerY + (photoState.y || 0));
-    ctx.rotate(((photoState.rotation || 0) * Math.PI) / 180);
-    ctx.scale(photoState.zoom || 1, photoState.zoom || 1);
+    if (photoState.rotation) {
+      ctx.rotate((photoState.rotation * Math.PI) / 180);
+    }
+    const zoom = photoState.zoom || 1;
+    ctx.scale(zoom, zoom);
 
     const imgAspect = userImage.naturalWidth / userImage.naturalHeight;
-    const targetAspect = targetWidth / targetHeight;
+    const targetAspect = width / height;
 
-    let drawW = targetWidth;
-    let drawH = targetHeight;
+    let drawW = width;
+    let drawH = height;
 
     if (imgAspect > targetAspect) {
-      drawW = targetHeight * imgAspect;
+      drawW = height * imgAspect;
     } else {
-      drawH = targetWidth / imgAspect;
+      drawH = width / imgAspect;
     }
 
     ctx.drawImage(userImage, -drawW / 2, -drawH / 2, drawW, drawH);
     ctx.restore();
   } else {
-    // Placeholder Background
+    // Clean neutral background placeholder
     ctx.save();
-    ctx.fillStyle = "#F8FAFC";
-    ctx.fillRect(0, 0, targetWidth, targetHeight);
-
-    ctx.fillStyle = "#94A3B8";
-    ctx.font = "900 " + Math.round(targetWidth * 0.04) + "px system-ui, sans-serif";
+    ctx.fillStyle = "#E2E8F0";
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = "#64748B";
+    ctx.font = "bold " + Math.round(width * 0.04) + "px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("SUA FOTO APARECERÁ AQUI", targetWidth / 2, targetHeight / 2);
+    ctx.fillText("SUA FOTO AQUI", width / 2, height / 2);
     ctx.restore();
   }
 
-  // 2. Draw Frame Overlay (Official PNG from public)
+  // 2. Draw Frame Overlay (Official Transparent PNG)
+  if (frameImg && frameImg.complete && frameImg.naturalWidth > 0) {
+    ctx.save();
+    if (isStage) {
+      // On stage, render with opacity/clarity to easily frame
+      ctx.globalAlpha = 0.95;
+    }
+    ctx.drawImage(frameImg, 0, 0, width, height);
+    ctx.restore();
+  }
+}
+
+export async function exportHighResPhoto({ userImage, template, photoState }) {
+  const width = template.width || 1080;
+  const height = template.height || 1080;
+
+  const offscreen = document.createElement("canvas");
+  offscreen.width = width;
+  offscreen.height = height;
+  const ctx = offscreen.getContext("2d", { willReadFrequently: false });
+
+  let frameImg = null;
   if (template.frameUrl) {
-    const frameImg = await loadFrameImage(template.frameUrl);
-    if (frameImg) {
-      ctx.drawImage(frameImg, 0, 0, targetWidth, targetHeight);
+    if (frameCache.has(template.frameUrl)) {
+      frameImg = frameCache.get(template.frameUrl);
+    } else {
+      frameImg = await new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          frameCache.set(template.frameUrl, img);
+          resolve(img);
+        };
+        img.onerror = () => resolve(null);
+        img.src = template.frameUrl;
+      });
     }
   }
 
-  return canvas.toDataURL("image/png");
+  drawPhotoToContext({
+    ctx,
+    width,
+    height,
+    userImage,
+    frameImg,
+    photoState,
+    isStage: false,
+  });
+
+  return offscreen.toDataURL("image/png", 1.0);
 }
