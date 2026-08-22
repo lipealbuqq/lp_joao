@@ -4,11 +4,8 @@ import { Storage } from '../utils/storage';
 
 export default function StickersSection({ stickerPack, candidateInfo }) {
   const handleDownloadPack = () => {
-    Storage.incrementAnalytic('stickerDownloads');
-    const link = document.createElement('a');
-    link.download = `pack-figurinhas-${candidateInfo.candidateName.toLowerCase().replace(/\s+/g, '-')}-${candidateInfo.number || '70456'}.png`;
-    link.href = stickerPack?.imageUrl || '/assets/PACK.png';
-    link.click();
+    Storage.incrementAnalytic("stickerDownloads");
+    window.open(stickerPack?.downloadUrl || "https://drive.google.com/drive/folders/1u3orf9LESI8p_CheLTcQetmiSUIg2E-e?usp=sharing", "_blank");
   };
 
   return (

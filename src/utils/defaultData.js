@@ -124,6 +124,7 @@ export const DEFAULT_STICKER_PACK = {
   title: "Pack de Figurinhas Oficiais 70456",
   description: "Baixe o pacote completo com todas as figurinhas oficiais do 70456 para usar no WhatsApp e redes sociais!",
   imageUrl: "/assets/PACK.png",
+  downloadUrl: "https://drive.google.com/drive/folders/1u3orf9LESI8p_CheLTcQetmiSUIg2E-e?usp=sharing",
   fileName: "pack-figurinhas-joao-de-furao-70456.zip"
 };
 
