@@ -149,7 +149,7 @@ export default function CampanhaSection({ candidateInfo }) {
       <div className="max-w-4xl mx-auto px-4 text-center mb-10 sm:mb-12">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFEFE6] text-[#E65100] text-xs font-black uppercase tracking-widest mb-3">
           <InstagramIcon size={14} color="#E65100" />
-          <span>Últimos 7 Posts do Feed</span>
+          <span>Me acompanhe no Instagram</span>
         </div>
 
         <h2
@@ -167,7 +167,7 @@ export default function CampanhaSection({ candidateInfo }) {
         </h2>
 
         <p className="text-base sm:text-lg text-slate-600 max-w-xl mx-auto mb-6 leading-relaxed">
-          Acompanhe em tempo real as 7 postagens mais recentes de comícios, atos e propostas da campanha.
+          Acompanhe em tempo real: comícios, atos e propostas da campanha.
         </p>
 
         <a

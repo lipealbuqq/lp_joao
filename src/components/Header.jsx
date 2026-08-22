@@ -24,7 +24,7 @@ export function GoogleDriveIcon({ size = 15, className = "" }) {
 export default function Header({ candidateInfo, isStudio = false, onBackToHome }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const driveUrl = candidateInfo.driveUrl || "https://drive.google.com/drive/folders/campanha-furao";
+  const driveUrl = candidateInfo.driveUrl || "https://drive.google.com/drive/u/0/mobile/folders/1cHMlemCDQNAWHKkYcEnUhyDIzfh-1CZg?usp=sharing&sort=13&direction=a";
 
   const navItems = [
     { label: "Foto de Apoio", href: "/#foto" },

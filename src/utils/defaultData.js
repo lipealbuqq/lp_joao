@@ -13,13 +13,14 @@ export const DEFAULT_CAMPAIGN_INFO = {
   accentColor: "#E65100",
   darkColor: "#162F87",
   bgColor: "#FFFFFF",
+  driveUrl: "https://drive.google.com/drive/u/0/mobile/folders/1cHMlemCDQNAWHKkYcEnUhyDIzfh-1CZg?usp=sharing&sort=13&direction=a",
   legalText: "68.344.871/0001-66 ELEICAO 2026 JOAO PEDRO LABRIOLA CARDOZO DEPUTADO ESTADUAL",
   socials: {
     instagram: "https://www.instagram.com/joaodefurao/",
     tiktok: "https://tiktok.com/@joaodefurao",
     facebook: "https://facebook.com/joaodefuraooficial",
     youtube: "https://youtube.com/@joaodefurao",
-    whatsapp: "https://wa.me/5575999999999?text=Quero%20fazer%20parte%20da%20campanha%20de%20Jo%C3%A3o%20de%20Fur%C3%A3o%2070456!"
+    whatsapp: "https://chat.whatsapp.com/H7QAieH0rj57qEZCUU5EQG?s=sh&p=i&mlu=4"
   }
 };
 
